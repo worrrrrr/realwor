@@ -1,0 +1,157 @@
+Vedic Chart (Jyotish) — Lahiri (Chitrapaksha)
+Time       : 1992-08-08 16:49:00 (Saturday) +07:00
+Place      : 6.5411°N, 101.2804°E
+Ayanamsa   : 23.753749° — Lahiri (Chitrapaksha)
+Lagna      : 27°34′ Sagittarius (Dhanu) | Nakshatra Uttara Ashadha pada 1 | Navamsa Dhanu
+
+Panchang
+  Tithi  : Shukla Ekadashi (#11)
+  Vaara  : Shanivara (Saturday)
+  Yoga   : Vaidhriti (#27)
+  Karana : Vanija (#21)
+
+Grahas
+  Graha    Rashi (D1)               House  Nakshatra (pada)         Navamsa    Motion
+  Sun      Karka 22°20′                 8  Ashlesha (2)             Makara     direct
+  Moon     Vrishchika 26°58′           12  Jyeshtha (4)             Meena      direct
+  Mars     Vrishabha 14°48′             6  Rohini (2)               Vrishabha  direct
+  Mercury  Karka 13°31′                 8  Pushya (4)               Vrishchika retrograde
+  Jupiter  Simha 23°00′                 9  Purva Phalguni (3)       Tula       direct
+  Venus    Simha 7°46′                  9  Magha (3)                Mithuna    direct
+  Saturn   Makara 21°23′                2  Shravana (4)             Karka      retrograde
+  Rahu     Dhanu 4°23′                  1  Mula (2)                 Vrishabha  retrograde
+  Ketu     Mithuna 4°23′                7  Mrigashira (4)           Vrishchika retrograde
+
+Graha Drishti (Vedic aspects)
+  Sun      7th: Saturn
+  Moon     7th: Mars
+  Mars     4th: Jupiter, Venus; 7th: Moon; 8th: Rahu
+  Mercury  7th: Saturn
+  Jupiter  5th: Rahu
+  Saturn   7th: Sun, Mercury
+  Rahu     7th: Ketu
+  Ketu     7th: Rahu
+
+Vimshottari Dasha
+  Birth lord: Mercury | balance at birth: 3.86 years
+   1. Mercury  age  0.00–3.86   1992-08-08 → 1996-06-18
+        1. Mercury  age -13.14–-10.73  1979-06-18 → 1981-11-14
+        2. Ketu     age -10.73–-9.74   1981-11-14 → 1982-11-11
+        3. Venus    age  -9.74–-6.91   1982-11-11 → 1985-09-11
+        4. Sun      age  -6.91–-6.06   1985-09-11 → 1986-07-19
+        5. Moon     age  -6.06–-4.64   1986-07-19 → 1987-12-18
+        6. Mars     age  -4.64–-3.65   1987-12-18 → 1988-12-14
+        7. Rahu     age  -3.65–-1.10   1988-12-14 → 1991-07-04
+        8. Jupiter  age  -1.10–1.17    1991-07-04 → 1993-10-08
+        9. Saturn   age   1.17–3.86    1993-10-08 → 1996-06-18
+   2. Ketu     age  3.86–10.86  1996-06-18 → 2003-06-18
+        1. Ketu     age   3.86–4.27    1996-06-18 → 1996-11-14
+        2. Venus    age   4.27–5.43    1996-11-14 → 1998-01-14
+        3. Sun      age   5.43–5.78    1998-01-14 → 1998-05-22
+        4. Moon     age   5.78–6.37    1998-05-22 → 1998-12-21
+        5. Mars     age   6.37–6.78    1998-12-21 → 1999-05-19
+        6. Rahu     age   6.78–7.83    1999-05-19 → 2000-06-05
+        7. Jupiter  age   7.83–8.76    2000-06-05 → 2001-05-12
+        8. Saturn   age   8.76–9.87    2001-05-12 → 2002-06-21
+        9. Mercury  age   9.87–10.86   2002-06-21 → 2003-06-18
+   3. Venus    age 10.86–30.86  2003-06-18 → 2023-06-18
+        1. Venus    age  10.86–14.19   2003-06-18 → 2006-10-18
+        2. Sun      age  14.19–15.19   2006-10-18 → 2007-10-18
+        3. Moon     age  15.19–16.86   2007-10-18 → 2009-06-18
+        4. Mars     age  16.86–18.03   2009-06-18 → 2010-08-18
+        5. Rahu     age  18.03–21.03   2010-08-18 → 2013-08-18
+        6. Jupiter  age  21.03–23.69   2013-08-18 → 2016-04-18
+        7. Saturn   age  23.69–26.86   2016-04-18 → 2019-06-18
+        8. Mercury  age  26.86–29.69   2019-06-18 → 2022-04-18
+        9. Ketu     age  29.69–30.86   2022-04-18 → 2023-06-18
+   4. Sun      age 30.86–36.86  2023-06-18 → 2029-06-18
+        1. Sun      age  30.86–31.16   2023-06-18 → 2023-10-06
+        2. Moon     age  31.16–31.66   2023-10-06 → 2024-04-05
+        3. Mars     age  31.66–32.01   2024-04-05 → 2024-08-11
+        4. Rahu     age  32.01–32.91   2024-08-11 → 2025-07-06
+        5. Jupiter  age  32.91–33.71   2025-07-06 → 2026-04-24
+        6. Saturn   age  33.71–34.66   2026-04-24 → 2027-04-06
+        7. Mercury  age  34.66–35.51   2027-04-06 → 2028-02-10
+        8. Ketu     age  35.51–35.86   2028-02-10 → 2028-06-17
+        9. Venus    age  35.86–36.86   2028-06-17 → 2029-06-18
+   5. Moon     age 36.86–46.86  2029-06-18 → 2039-06-18
+        1. Moon     age  36.86–37.69   2029-06-18 → 2030-04-18
+        2. Mars     age  37.69–38.28   2030-04-18 → 2030-11-17
+        3. Rahu     age  38.28–39.78   2030-11-17 → 2032-05-18
+        4. Jupiter  age  39.78–41.11   2032-05-18 → 2033-09-17
+        5. Saturn   age  41.11–42.69   2033-09-17 → 2035-04-18
+        6. Mercury  age  42.69–44.11   2035-04-18 → 2036-09-17
+        7. Ketu     age  44.11–44.69   2036-09-17 → 2037-04-18
+        8. Venus    age  44.69–46.36   2037-04-18 → 2038-12-17
+        9. Sun      age  46.36–46.86   2038-12-17 → 2039-06-18
+   6. Mars     age 46.86–53.86  2039-06-18 → 2046-06-18
+        1. Mars     age  46.86–47.27   2039-06-18 → 2039-11-14
+        2. Rahu     age  47.27–48.32   2039-11-14 → 2040-12-02
+        3. Jupiter  age  48.32–49.25   2040-12-02 → 2041-11-07
+        4. Saturn   age  49.25–50.36   2041-11-07 → 2042-12-17
+        5. Mercury  age  50.36–51.35   2042-12-17 → 2043-12-15
+        6. Ketu     age  51.35–51.76   2043-12-15 → 2044-05-12
+        7. Venus    age  51.76–52.93   2044-05-12 → 2045-07-12
+        8. Sun      age  52.93–53.28   2045-07-12 → 2045-11-17
+        9. Moon     age  53.28–53.86   2045-11-17 → 2046-06-18
+   7. Rahu     age 53.86–71.86  2046-06-18 → 2064-06-17
+        1. Rahu     age  53.86–56.56   2046-06-18 → 2049-02-28
+        2. Jupiter  age  56.56–58.96   2049-02-28 → 2051-07-24
+        3. Saturn   age  58.96–61.81   2051-07-24 → 2054-05-30
+        4. Mercury  age  61.81–64.36   2054-05-30 → 2056-12-17
+        5. Ketu     age  64.36–65.41   2056-12-17 → 2058-01-04
+        6. Venus    age  65.41–68.41   2058-01-04 → 2061-01-04
+        7. Sun      age  68.41–69.31   2061-01-04 → 2061-11-29
+        8. Moon     age  69.31–70.81   2061-11-29 → 2063-05-31
+        9. Mars     age  70.81–71.86   2063-05-31 → 2064-06-17
+   8. Jupiter  age 71.86–87.86  2064-06-17 → 2080-06-17
+        1. Jupiter  age  71.86–73.99   2064-06-17 → 2066-08-05
+        2. Saturn   age  73.99–76.53   2066-08-05 → 2069-02-15
+        3. Mercury  age  76.53–78.79   2069-02-15 → 2071-05-24
+        4. Ketu     age  78.79–79.73   2071-05-24 → 2072-04-29
+        5. Venus    age  79.73–82.39   2072-04-29 → 2074-12-29
+        6. Sun      age  82.39–83.19   2074-12-29 → 2075-10-17
+        7. Moon     age  83.19–84.53   2075-10-17 → 2077-02-15
+        8. Mars     age  84.53–85.46   2077-02-15 → 2078-01-22
+        9. Rahu     age  85.46–87.86   2078-01-22 → 2080-06-17
+   9. Saturn   age 87.86–106.86  2080-06-17 → 2099-06-18
+        1. Saturn   age  87.86–90.87   2080-06-17 → 2083-06-21
+        2. Mercury  age  90.87–93.56   2083-06-21 → 2086-02-28
+        3. Ketu     age  93.56–94.67   2086-02-28 → 2087-04-09
+        4. Venus    age  94.67–97.83   2087-04-09 → 2090-06-08
+        5. Sun      age  97.83–98.78   2090-06-08 → 2091-05-21
+        6. Moon     age  98.78–100.37  2091-05-21 → 2092-12-19
+        7. Mars     age 100.37–101.48  2092-12-19 → 2094-01-28
+        8. Rahu     age 101.48–104.33  2094-01-28 → 2096-12-04
+        9. Jupiter  age 104.33–106.86  2096-12-04 → 2099-06-18
+
+Shodashavarga (D1–D60 divisional charts)
+  Varga Lagna Sun   Moon  Mars  Merc  Jup   Ven   Sat   Rahu  Ketu 
+  D1    Dha   Kar   Vsc   Vrb   Kar   Sim   Sim   Mak   Dha   Mit  
+  D2    Kar   Sim   Sim   Kar   Kar   Kar   Sim   Sim   Sim   Sim  
+  D3    Sim   Mee   Kar   Kan   Vsc   Mes   Sim   Kan   Dha   Mit  
+  D4    Kan   Mak   Sim   Sim   Tul   Vrb   Vsc   Kar   Dha   Mit  
+  D7    Mit   Mit   Vsc   Kum   Mes   Mak   Kan   Vsc   Mak   Kar  
+  D9    Dha   Mak   Mee   Vrb   Vsc   Tul   Mit   Kar   Vrb   Vsc  
+  D10   Kan   Tul   Mee   Vrb   Kar   Mee   Tul   Mes   Mak   Kar  
+  D11   Mit   Kan   Mit   Sim   Vrb   Sim   Kum   Kum   Kan   Mee  
+  D12   Vsc   Mee   Kan   Tul   Dha   Vrb   Vsc   Kan   Mak   Kar  
+  D16   Kum   Mee   Tul   Mee   Vsc   Sim   Dha   Mee   Kum   Kum  
+  D20   Kum   Mit   Vrb   Kan   Mak   Mee   Vrb   Mit   Tul   Tul  
+  D24   Mit   Dha   Mes   Mit   Vrb   Kum   Kum   Dha   Vsc   Vsc  
+  D27   Mes   Kan   Mak   Sim   Mak   Dha   Tul   Kum   Kar   Mak  
+  D30   Tul   Mak   Vsc   Mee   Mee   Mit   Kum   Mak   Mes   Mes  
+  D40   Mes   Mee   Kan   Vrb   Mes   Tul   Kum   Kum   Kan   Kan  
+  D45   Vrb   Mak   Dha   Mit   Dha   Mit   Kar   Dha   Mit   Mit  
+  D60   Kar   Mee   Mes   Tul   Tul   Mit   Vsc   Kar   Sim   Kum  
+  Signs: Mes=Mesha Vrb=Vrishabha Mit=Mithuna Kar=Karka Sim=Simha Kan=Kanya Tul=Tula Vsc=Vrishchika Dha=Dhanu Mak=Makara Kum=Kumbha Mee=Meena
+
+Notes
+  · Lahiri (Chitrapaksha) ayanamsa (Lahiri fit to a yearly Swiss-Ephemeris table; KP/Raman with fixed offsets).
+  · Rahu/Ketu use the mean lunar node; houses are whole-sign from the Lagna.
+  · Graha drishti follows the classical Parashara offsets; Rahu/Ketu cast only the 7th aspect here (schools differ).
+  · Vaara follows the local civil weekday, not sunrise-based Vedic day reckoning.
+  · Vimshottari uses 365.2425-day years; some schools use 360-day years.
+  · Each mahadasha contains nine antardashas; for the first mahadasha they are reckoned from its conceptual start and may predate birth.
+
+Astronomical positions use self-contained analytic series (typically within a few arcminutes; not for professional ephemeris use).

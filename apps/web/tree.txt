@@ -1,0 +1,132 @@
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----          12/15/2026  4:00 PM                lib
+d----          12/15/2026  3:45 PM                routes
+-a---          12/15/2026  3:10 PM            286 app.d.ts
+-a---          12/15/2026  3:10 PM            345 app.html
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\lib
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----          12/15/2026  3:05 PM                assets
+d----          12/15/2026  3:21 PM                components
+d----          12/15/2026  4:01 PM                server
+-a---          12/15/2026  3:05 PM             75 index.ts
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\lib\assets
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/13/2026 12:37 AM           1569 favicon.svg
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\lib\components
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----          12/15/2026  3:41 PM                layout
+d----          12/15/2026  3:58 PM                ui
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\lib\components\layout
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/15/2026  3:56 PM            722 Rails.svelte
+-a---          12/15/2026  3:43 PM             19 SidebarLeft.svelte
+-a---          12/15/2026  3:44 PM             23 SidebarRight.svelte
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\lib\components\ui
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/15/2026  3:35 PM              0 Button.svelte
+-a---          12/15/2026  3:21 PM              0 Item.svelte
+-a---          12/15/2026  3:58 PM              0 Popover.svelte
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\lib\server
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/15/2026  4:01 PM              0 database.ts
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\routes
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----          12/15/2026  3:49 PM                agent
+d----          12/15/2026  3:45 PM                api
+d----          12/15/2026  3:49 PM                chat
+d----          12/15/2026  3:49 PM                project
+d----          12/15/2026  3:45 PM                settings
+d----          12/15/2026  3:49 PM                skill
+-a---          12/15/2026  3:50 PM            622 +layout.svelte
+-a---          12/15/2026  3:05 PM            131 +page.svelte
+-a---          12/15/2026  3:10 PM             23 layout.css
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\routes\agent
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----          12/15/2026  3:49 PM                [id]
+-a---          12/15/2026  3:49 PM              0 +page.svelte
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\routes\agent\[id]
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/15/2026  3:49 PM              0 +page.svelte
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\routes\api
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----          12/15/2026  3:49 PM                chat
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\routes\api\chat
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/15/2026  3:49 PM              0 +server.ts
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\routes\chat
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----          12/15/2026  3:49 PM                [id]
+-a---          12/15/2026  3:49 PM              0 +page.svelte
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\routes\chat\[id]
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/15/2026  3:49 PM              0 +page.svelte
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\routes\project
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----          12/15/2026  3:49 PM                [id]
+-a---          12/15/2026  3:49 PM              0 +page.svelte
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\routes\project\[id]
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/15/2026  3:49 PM              0 +page.svelte
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\routes\skill
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d----          12/15/2026  3:49 PM                [id]
+-a---          12/15/2026  3:49 PM              0 +page.svelte
+
+    Directory: C:\Users\worrr\Documents\realwor\apps\web\src\routes\skill\[id]
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a---          12/15/2026  3:49 PM              0 +page.svelte
+

@@ -1,0 +1,42 @@
+Human Design Chart
+Birth      : 1992-08-08 16:49:00 (Saturday) +07:00
+Design     : 1992-05-08 17:51:49.484 (Friday) +07:00 (Sun 88° of solar arc before birth)
+Type       : Projector
+Strategy   : Wait for the invitation
+Authority  : Self-Projected (G) — Speak your truth aloud to hear your own direction.
+Profile    : 4/6
+Definition : Single definition
+Signature  : Success | Not-self theme: Bitterness
+Cross      : Right Angle Cross (gates 7/13 | 2/1)
+
+Centers (2 defined, 7 open)
+  Defined: Throat, G / Self
+  Open   : Head, Ajna, Heart / Ego, Spleen, Solar Plexus, Sacral, Root
+
+Channels
+  7-31 (G / Self ↔ Throat)
+
+Activations (gate.line [color tone base])
+  Body         Personality (conscious)  Design (unconscious)    
+  Sun          7.4 [C1 T2 B2]           2.6 [C2 T1 B1]          
+  Earth        13.4 [C1 T2 B2]          1.6 [C2 T1 B1]          
+  Moon         26.4 [C6 T6 B1]          31.1 [C2 T3 B5]         
+  North Node   11.6 [C6 T2 B3]          10.6 [C1 T3 B2]         
+  South Node   12.6 [C6 T2 B3]          15.6 [C1 T3 B2]         
+  Mercury      31.6 [C4 T5 B2]          42.6 [C2 T6 B4]         
+  Venus        59.2 [C3 T6 B2]          24.1 [C6 T3 B4]         
+  Mars         16.3 [C6 T6 B4]          25.5 [C1 T3 B4]         
+  Jupiter      64.6 [C5 T3 B5]          59.6 [C1 T4 B2]         
+  Saturn       13.3 [C1 T1 B4]          13.6 [C2 T6 B3]         
+  Uranus       38.6 [C5 T4 B5]          54.4 [C1 T2 B3]         
+  Neptune      54.2 [C6 T3 B3]          54.5 [C1 T4 B5]         
+  Pluto        43.2 [C3 T6 B3]          43.4 [C1 T4 B2]         
+
+Active gates (19): 1, 2, 7, 10, 11, 12, 13, 15, 16, 24, 25, 26, 31, 38, 42, 43, 54, 59, 64
+
+Notes
+  · Design is the moment the Sun stood 88° of solar arc before birth.
+  · The wheel starts at Gate 41, 2° Aquarius tropical; nodes are mean nodes.
+  · Only type, authority, profile, definition, centers, channels and cross gates are derived; variables (PHS, environment, etc.) are not.
+
+Astronomical positions use self-contained analytic series (typically within a few arcminutes; not for professional ephemeris use).

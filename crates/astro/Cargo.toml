@@ -1,0 +1,13 @@
+[package]
+name = "realwor-astro"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "BaZi, Vedic, Western and Human Design chart engines in pure Rust"
+
+[lib]
+name = "astro"
+path = "src/lib.rs"
+
+[dependencies]
+

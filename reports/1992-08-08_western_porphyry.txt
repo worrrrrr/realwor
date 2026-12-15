@@ -1,0 +1,63 @@
+Western Tropical Chart
+Time       : 1992-08-08 16:49:00 (Saturday) +07:00
+Place      : 6.5411°N, 101.2804°E
+Houses     : porphyry
+Moon phase : Waxing Gibbous (elongation 124.6°, illumination 78.4%)
+Angles     : Ascendant 21°20′ Capricorn, Midheaven 27°39′ Libra
+
+Houses
+   1     H1  21°20′ Capricorn
+   2     H2  23°26′ Aquarius
+   3     H3  25°33′ Pisces
+   4     H4  27°39′ Aries
+   5     H5  25°33′ Taurus
+   6     H6  23°26′ Gemini
+   7     H7  21°20′ Cancer
+   8     H8  23°26′ Leo
+   9     H9  25°33′ Virgo
+  10    H10  27°39′ Libra
+  11    H11  25°33′ Scorpio
+  12    H12  23°26′ Sagittarius
+
+Planets
+  Body        Position                 House  Essential dignity Motion
+  Sun         16°05′ Leo                   7  domicile (+5)    direct (+0.959°/day)
+  Moon        20°43′ Sagittarius          11  peregrine (+0)   direct (+12.267°/day)
+  Mercury     7°15′ Leo                    7  peregrine (+0)   retrograde (-0.481°/day)
+  Venus       1°30′ Virgo                  8  fall (-4)        direct (+1.230°/day)
+  Mars        8°33′ Gemini                 5  peregrine (+0)   direct (+0.658°/day)
+  Jupiter     16°45′ Virgo                 8  detriment (-5)   direct (+0.200°/day)
+  Saturn      15°08′ Aquarius              1  domicile (+5)    retrograde (-0.075°/day)
+  Uranus      14°54′ Capricorn            12  peregrine (+0)   retrograde (-0.032°/day)
+  Neptune     16°54′ Capricorn            12  peregrine (+0)   retrograde (-0.023°/day)
+  Pluto       20°16′ Scorpio              10  domicile (+5)    direct (+0.005°/day)
+
+Points
+  North Node  28°07′ Sagittarius          12  retrograde (-0.053°/day)
+
+Aspects
+  Jupiter     △ Neptune     Trine       orb 0.15°
+  Sun         ⚻ Neptune     Quincunx    orb 0.81°
+  Sun         ☍ Saturn      Opposition  orb 0.95°
+  Sun         ⚻ Uranus      Quincunx    orb 1.18°
+  Mercury     ⚹ Mars        Sextile     orb 1.29°
+  Jupiter     ⚻ Saturn      Quincunx    orb 1.62°
+  Jupiter     △ Uranus      Trine       orb 1.85°
+  Uranus      ☌ Neptune     Conjunction orb 1.99°
+  Neptune     ⚹ Pluto       Sextile     orb 3.36°
+  Jupiter     ⚹ Pluto       Sextile     orb 3.51°
+  Moon        □ Jupiter     Square      orb 3.97°
+  Sun         □ Pluto       Square      orb 4.17°
+  Sun         △ Moon        Trine       orb 4.63°
+  Saturn      □ Pluto       Square      orb 5.12°
+  Uranus      ⚹ Pluto       Sextile     orb 5.35°
+  Moon        ⚹ Saturn      Sextile     orb 5.58°
+  Mars        △ Saturn      Trine       orb 6.59°
+  Venus       □ Mars        Square      orb 7.04°
+  Mercury     ☍ Saturn      Opposition  orb 7.88°
+
+Balance (10 planets)
+  Elements  : Fire 3 | Earth 4 | Air 2 | Water 1
+  Modalities: Cardinal 2 | Fixed 4 | Mutable 4
+
+Astronomical positions use self-contained analytic series (typically within a few arcminutes; not for professional ephemeris use).

@@ -1,0 +1,120 @@
+# name|thai|country|latitude|longitude|utc_offset_minutes|aliases
+# Thai entries are the 77 provinces, using approximate provincial-capital
+# coordinates (Yala uses 6.5411N, 101.2804E). For precise work pass --lat/--lon
+# to the full commands. No DST-observing cities are included in this table.
+Amnat Charoen|อำนาจเจริญ|Thailand|15.8656|104.6258|420|Amnat
+Ang Thong|อ่างทอง|Thailand|14.5896|100.4548|420|Angthong
+Bangkok|กรุงเทพมหานคร|Thailand|13.7563|100.5018|420|Bangkok Metropolis,BKK,กรุงเทพ,กทม
+Bueng Kan|บึงกาฬ|Thailand|18.3609|103.6466|420|Buengkan
+Buri Ram|บุรีรัมย์|Thailand|14.9951|103.1029|420|Buriram
+Chachoengsao|ฉะเชิงเทรา|Thailand|13.6904|101.0779|420|
+Chai Nat|ชัยนาท|Thailand|15.1850|100.1250|420|Chainat
+Chaiyaphum|ชัยภูมิ|Thailand|15.8068|102.0382|420|
+Chanthaburi|จันทบุรี|Thailand|12.6113|102.1035|420|Chantaburi
+Chiang Mai|เชียงใหม่|Thailand|18.7883|98.9853|420|Chiangmai
+Chiang Rai|เชียงราย|Thailand|19.9105|99.8406|420|Chiangrai
+Chon Buri|ชลบุรี|Thailand|13.3611|100.9847|420|Chonburi
+Chumphon|ชุมพร|Thailand|10.4930|99.1800|420|Chumpon
+Kalasin|กาฬสินธุ์|Thailand|16.4311|103.5059|420|
+Kamphaeng Phet|กำแพงเพชร|Thailand|16.4828|99.5227|420|Kamphaengphet
+Kanchanaburi|กาญจนบุรี|Thailand|14.0228|99.5328|420|Kanchanaburi
+Khon Kaen|ขอนแก่น|Thailand|16.4419|102.8360|420|Khonkaen
+Krabi|กระบี่|Thailand|8.0863|98.9063|420|
+Lampang|ลำปาง|Thailand|18.2855|99.4922|420|
+Lamphun|ลำพูน|Thailand|18.5745|99.0087|420|
+Loei|เลย|Thailand|17.4860|101.7223|420|
+Lop Buri|ลพบุรี|Thailand|14.7995|100.6534|420|Lopburi
+Mae Hong Son|แม่ฮ่องสอน|Thailand|19.3020|97.9654|420|Maehongson
+Maha Sarakham|มหาสารคาม|Thailand|16.1851|103.3008|420|Maha Sarakam
+Mukdahan|มุกดาหาร|Thailand|16.5436|104.7164|420|
+Nakhon Nayok|นครนายก|Thailand|14.2069|101.2131|420|Nakhonnayok
+Nakhon Pathom|นครปฐม|Thailand|13.8199|100.0649|420|Nakhonpathom
+Nakhon Phanom|นครพนม|Thailand|17.3920|104.7694|420|Nakhonphanom
+Nakhon Ratchasima|นครราชสีมา|Thailand|14.9799|102.0978|420|Korat,Nakhonrajasima
+Nakhon Sawan|นครสวรรค์|Thailand|15.7047|100.1372|420|Nakhonsawan
+Nakhon Si Thammarat|นครศรีธรรมราช|Thailand|8.4304|99.9631|420|Nakhon Sri Thammarat,Nakhonsithammarat
+Nan|น่าน|Thailand|18.7877|100.7797|420|
+Narathiwat|นราธิวาส|Thailand|6.4296|101.8220|420|Narathiwat
+Nong Bua Lam Phu|หนองบัวลำภู|Thailand|17.2042|102.4444|420|Nong Bua Lamphu,Nongbualamphu
+Nong Khai|หนองคาย|Thailand|17.8783|102.7420|420|Nongkhai
+Nonthaburi|นนทบุรี|Thailand|13.8621|100.5144|420|
+Pathum Thani|ปทุมธานี|Thailand|14.0208|100.5250|420|Pathumthani
+Pattani|ปัตตานี|Thailand|6.8695|101.2508|420|
+Phang Nga|พังงา|Thailand|8.4508|98.5255|420|Phangnga
+Phatthalung|พัทลุง|Thailand|7.6167|100.0746|420|Phattalung
+Phayao|พะเยา|Thailand|19.1665|99.9018|420|
+Phetchabun|เพชรบูรณ์|Thailand|16.4193|101.1606|420|Phetchabun
+Phetchaburi|เพชรบุรี|Thailand|13.1119|99.9448|420|Petchaburi
+Phichit|พิจิตร|Thailand|16.4418|100.3487|420|
+Phitsanulok|พิษณุโลก|Thailand|16.8211|100.2659|420|Phitsanuloke
+Phra Nakhon Si Ayutthaya|พระนครศรีอยุธยา|Thailand|14.3692|100.5877|420|Ayutthaya,อยุธยา
+Phrae|แพร่|Thailand|18.1553|100.1433|420|
+Phuket|ภูเก็ต|Thailand|7.8841|98.3960|420|
+Prachin Buri|ปราจีนบุรี|Thailand|14.0500|101.3700|420|Prachinburi
+Prachuap Khiri Khan|ประจวบคีรีขันธ์|Thailand|11.8080|99.7975|420|Prachuap
+Ranong|ระนอง|Thailand|9.9658|98.6348|420|
+Ratchaburi|ราชบุรี|Thailand|13.5283|99.8134|420|Ratburi
+Rayong|ระยอง|Thailand|12.6815|101.2574|420|
+Roi Et|ร้อยเอ็ด|Thailand|16.0538|103.6520|420|Roiet
+Sa Kaeo|สระแก้ว|Thailand|13.8141|102.0724|420|Sakaeo
+Sakon Nakhon|สกลนคร|Thailand|17.1546|104.1347|420|Sakonnakhon
+Samut Prakan|สมุทรปราการ|Thailand|13.5991|100.5998|420|Samutprakan
+Samut Sakhon|สมุทรสาคร|Thailand|13.5369|100.2744|420|Samutsakhon
+Samut Songkhram|สมุทรสงคราม|Thailand|13.4098|99.9994|420|Samutsongkhram
+Saraburi|สระบุรี|Thailand|14.5289|100.9108|420|
+Satun|สตูล|Thailand|6.6231|100.0674|420|
+Sing Buri|สิงห์บุรี|Thailand|14.8879|100.4018|420|Singburi
+Sisaket|ศรีสะเกษ|Thailand|15.1186|104.3220|420|Si Sa Ket,Srisaket
+Songkhla|สงขลา|Thailand|7.1897|100.5950|420|
+Sukhothai|สุโขทัย|Thailand|17.0056|99.8264|420|
+Suphan Buri|สุพรรณบุรี|Thailand|14.4745|100.1177|420|Suphanburi
+Surat Thani|สุราษฎร์ธานี|Thailand|9.1382|99.3215|420|Suratthani
+Surin|สุรินทร์|Thailand|14.8829|103.4936|420|
+Tak|ตาก|Thailand|16.8838|99.1258|420|
+Trang|ตรัง|Thailand|7.5646|99.6086|420|
+Trat|ตราด|Thailand|12.2436|102.5153|420|
+Ubon Ratchathani|อุบลราชธานี|Thailand|15.2287|104.8567|420|Ubon
+Udon Thani|อุดรธานี|Thailand|17.4138|102.7872|420|Udorn Thani
+Uthai Thani|อุทัยธานี|Thailand|15.3835|100.0240|420|Uthaithani
+Uttaradit|อุตรดิตถ์|Thailand|17.6201|100.0993|420|
+Yala|ยะลา|Thailand|6.5411|101.2804|420|
+Yasothon|ยโสธร|Thailand|15.7926|104.1453|420|
+# Selected nearby / fixed-offset cities outside Thailand (no DST in this table).
+Vientiane|เวียงจันทน์|Laos|17.9757|102.6331|420|
+Luang Prabang|หลวงพระบาง|Laos|19.8856|102.1348|420|
+Kuala Lumpur|กัวลาลัมเปอร์|Malaysia|3.1390|101.6869|480|KL
+George Town|ปีนัง|Malaysia|5.4141|100.3288|480|Penang,ปินัง
+Singapore|สิงคโปร์|Singapore|1.3521|103.8198|480|
+Phnom Penh|พนมเปญ|Cambodia|11.5564|104.9282|420|
+Siem Reap|เสียมราฐ|Cambodia|13.3671|103.8448|420|Angkor
+Yangon|ย่างกุ้ง|Myanmar|16.8409|96.1735|390|Rangoon
+Mandalay|มัณฑะเลย์|Myanmar|21.9588|96.0891|390|
+Hanoi|ฮานอย|Vietnam|21.0278|105.8342|420|Hà Nội
+Ho Chi Minh City|โฮจิมินห์|Vietnam|10.8231|106.6297|420|Saigon,HCMC
+Da Nang|ดานัง|Vietnam|16.0544|108.2022|420|
+Jakarta|จาการ์ตา|Indonesia|-6.2088|106.8456|420|
+Denpasar|เดนปาซาร์|Indonesia|-8.6705|115.2126|480|Bali,บาหลี
+Manila|มะนิลา|Philippines|14.5995|120.9842|480|
+Tokyo|โตเกียว|Japan|35.6762|139.6503|540|
+Osaka|โอซากา|Japan|34.6937|135.5023|540|
+Seoul|โซล|South Korea|37.5665|126.9780|540|
+Beijing|ปักกิ่ง|China|39.9042|116.4074|480|
+Shanghai|เซี่ยงไฮ้|China|31.2304|121.4737|480|
+Hong Kong|ฮ่องกง|China|22.3193|114.1694|480|HK
+Taipei|ไทเป|Taiwan|25.0330|121.5654|480|Taipei City
+New Delhi|นิวเดลี|India|28.6139|77.2090|330|Delhi
+Mumbai|มุมไบ|India|19.0760|72.8777|330|Bombay
+Colombo|โคลอมโบ|Sri Lanka|6.9271|79.8612|330|
+Kathmandu|กาฐมาณฑุ|Nepal|27.7172|85.3240|345|
+Dhaka|ธากา|Bangladesh|23.8103|90.4125|360|
+Dubai|ดูไบ|United Arab Emirates|25.2048|55.2708|240|
+Abu Dhabi|อาบูดาบี|United Arab Emirates|24.4539|54.3773|240|
+Istanbul|อิสตันบูล|Turkey|41.0082|28.9784|180|
+Moscow|มอสโก|Russia|55.7558|37.6173|180|
+Nairobi|ไนโรบี|Kenya|-1.2921|36.8219|180|
+Johannesburg|โจฮันเนสเบิร์ก|South Africa|-26.2041|28.0473|120|
+Lagos|ลากอส|Nigeria|6.5244|3.3792|60|
+Accra|อักกรา|Ghana|5.6037|-0.1870|0|
+Buenos Aires|บัวโนสไอเรส|Argentina|-34.6037|-58.3816|-180|
+São Paulo|เซาเปาลู|Brazil|-23.5505|-46.6333|-180|Sao Paulo
+Mexico City|เม็กซิโกซิตี้|Mexico|19.4326|-99.1332|-360|
