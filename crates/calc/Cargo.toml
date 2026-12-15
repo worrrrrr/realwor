@@ -1,0 +1,13 @@
+[package]
+name = "realwor-calc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A WolframAlpha-style exact math and natural-language calculation engine"
+
+[lib]
+name = "calc"
+path = "src/lib.rs"
+
+[dependencies]
+

@@ -1,0 +1,15 @@
+[package]
+name = "realwor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Command-line interface for Realwor astrology and calculation engines"
+
+[[bin]]
+name = "realwor"
+path = "src/main.rs"
+
+[dependencies]
+astro = { path = "../astro", package = "realwor-astro" }
+calc = { path = "../calc", package = "realwor-calc" }
+
