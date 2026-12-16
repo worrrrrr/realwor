@@ -1,0 +1,12 @@
+[package]
+name = "realwor-e2e"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dev-dependencies]
+realwor-agent-core = { path = "../realwor-agent-core" }
+realwor-providers = { path = "../realwor-providers" }
+realwor-runtime = { path = "../realwor-runtime" }
+realwor-store = { path = "../realwor-store" }
+realwor-tools = { path = "../realwor-tools" }

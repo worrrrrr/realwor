@@ -1,24 +1,20 @@
 <script lang="ts">
     import { page } from '$app/state';
-    import { Chat } from '@ai-sdk/svelte';
+    import { Chat as ChatClient } from '@ai-sdk/svelte';
     import { DefaultChatTransport, type UIMessage } from 'ai';
-    import { Bot, RotateCcw } from '@lucide/svelte';
-    import ChatMessage from '#lib/components/ai/ChatMessage.svelte';
-    import PromptInput from '#lib/components/ai/PromptInput.svelte';
-    import Badge from '#lib/components/ui/Badge.svelte';
+    import ChatView from '#lib/components/ai/Chat.svelte';
     import { getAgents } from '#lib/remote/agents.remote.ts';
     import { getChat, syncChatMessages, updateChatSettings } from '#lib/remote/chats.remote.ts';
-    import { getOllamaModels } from '#lib/remote/settings.remote.ts';
+    import { getProviderModels, getProviders } from '#lib/remote/providers.remote.ts';
     import { toast } from '#lib/stores/toast.svelte.ts';
 
     const chatId = $derived(page.params.id ?? '');
     const chatData = $derived(await getChat(chatId));
     const agents = $derived(await getAgents());
-    const ollama = $derived(await getOllamaModels());
+    const providers = $derived(await getProviders());
 
     let selectedAgentId = $state('');
     let selectedModel = $state('');
-    let input = $state('');
 
     $effect(() => {
         if (chatData?.chat) {
@@ -27,15 +23,45 @@
     });
 
     const agentItems = $derived(
-        agents.map((a) => ({ value: a.id, label: a.name, description: a.model }))
+        agents.map((agent) => ({ value: agent.id, label: agent.name, description: agent.model }))
     );
-    const modelItems = $derived(ollama.models.map((m) => ({ value: m.name, label: m.name })));
+    const selectedAgent = $derived(agents.find((agent) => agent.id === selectedAgentId) ?? null);
+    const providerId = $derived(
+        selectedAgent?.provider_id ?? providers.find((provider) => provider.isDefault)?.id ?? providers[0]?.id ?? ''
+    );
+    const providerModels = $derived(await getProviderModels(providerId || ''));
+    const selectedProvider = $derived(providers.find((provider) => provider.id === providerId) ?? null);
+    const modelItems = $derived(
+        [
+            ...new Set([
+                ...(selectedModel ? [selectedModel] : []),
+                ...(selectedAgent?.model ? [selectedAgent.model] : []),
+                ...providerModels.models.map((model) => model.id)
+            ])
+        ].map((item) => ({ value: item, label: item }))
+    );
+    const subtitle = $derived(
+        [selectedAgent?.name, selectedProvider?.name, selectedModel || selectedAgent?.model]
+            .filter(Boolean)
+            .join(' · ') || undefined
+    );
 
-    const chat = $derived.by(() => {
+    $effect(() => {
+        if (selectedModel) return;
+        if (!providerModels.connected || providerModels.providerId !== providerId) return;
+        if (selectedAgent?.model && providerModels.models.some((model) => model.id === selectedAgent.model)) {
+            return;
+        }
+        if (providerModels.models.length > 0) {
+            selectedModel = providerModels.models[0].id;
+        }
+    });
+
+    const chatClient = $derived.by(() => {
         const id = chatId;
         const initialMessages = (chatData?.messages ?? []) as UIMessage[];
 
-        return new Chat({
+        return new ChatClient({
             id,
             messages: initialMessages,
             transport: new DefaultChatTransport({
@@ -50,30 +76,33 @@
                 try {
                     await syncChatMessages({
                         chatId: id,
-                        messages: messages.map((m) => ({
-                            id: m.id,
-                            role: m.role as 'user' | 'assistant' | 'system',
-                            parts: m.parts
+                        messages: messages.map((message) => ({
+                            id: message.id,
+                            role: message.role as 'user' | 'assistant' | 'system',
+                            parts: message.parts
                         }))
                     });
                 } catch {
-                    // ignore silent sync error
+                    // The next page load will retry from the persisted transcript.
                 }
             },
-            onError: (err) => {
-                toast.error(err.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ AI Agent');
+            onError: (error) => {
+                toast.error(error.message || 'เกิดข้อผิดพลาดในการเชื่อมต่อ AI Agent');
             }
         });
     });
 
-    const isStreaming = $derived(chat.status === 'submitted' || chat.status === 'streaming');
+    const isStreaming = $derived(
+        chatClient.status === 'submitted' || chatClient.status === 'streaming'
+    );
 
     async function handleSend(text: string) {
-        await chat.sendMessage({ text });
+        await chatClient.sendMessage({ text });
     }
 
     async function handleAgentChange(agentId: string) {
         selectedAgentId = agentId;
+        selectedModel = '';
         if (chatId) {
             await updateChatSettings({ id: chatId, agentId: agentId || null });
         }
@@ -85,56 +114,21 @@
         ไม่พบห้องแชทนี้
     </div>
 {:else}
-    <div class="flex h-full flex-col">
-        <header class="flex items-center justify-between border-b border-border px-5 py-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <Bot class="size-4 shrink-0 text-accent" />
-                <h1 class="truncate text-sm font-semibold text-fg">{chatData.chat.title}</h1>
-                {#if isStreaming}
-                    <Badge variant="brand">กำลังตอบ...</Badge>
-                {/if}
-            </div>
-
-            {#if chat.messages.length > 0 && !isStreaming}
-                <button
-                    type="button"
-                    onclick={() => chat.regenerate()}
-                    class="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-surface-2 hover:text-fg cursor-pointer"
-                >
-                    <RotateCcw class="size-3.5" />
-                    <span>สร้างคำตอบใหม่</span>
-                </button>
-            {/if}
-        </header>
-
-        <div class="flex-1 overflow-y-auto px-4 py-6">
-            <div class="mx-auto flex max-w-3xl flex-col gap-5">
-                {#if chat.messages.length === 0}
-                    <div class="py-16 text-center text-sm text-muted">
-                        พิมพ์ข้อความด้านล่างเพื่อเริ่มสนทนากับ Agent
-                    </div>
-                {:else}
-                    {#each chat.messages as message (message.id)}
-                        <ChatMessage {message} />
-                    {/each}
-                {/if}
-            </div>
-        </div>
-
-        <div class="border-t border-border bg-bg/90 p-4">
-            <div class="mx-auto max-w-3xl">
-                <PromptInput
-                    bind:value={input}
-                    streaming={isStreaming}
-                    agents={agentItems}
-                    bind:selectedAgentId
-                    models={modelItems}
-                    bind:selectedModel
-                    onsubmit={handleSend}
-                    onstop={() => chat.stop()}
-                    onagentchange={handleAgentChange}
-                />
-            </div>
-        </div>
-    </div>
+    <ChatView
+        title={chatData.chat.title}
+        {subtitle}
+        messages={chatClient.messages}
+        streaming={isStreaming}
+        agents={agentItems}
+        models={modelItems}
+        bind:selectedAgentId
+        bind:selectedModel
+        onSend={handleSend}
+        onStop={() => chatClient.stop()}
+        onRegenerate={() => chatClient.regenerate()}
+        onAgentChange={handleAgentChange}
+        onModelChange={(model) => (selectedModel = model)}
+        emptyTitle="เริ่มสนทนากับ Agent"
+        emptyDescription="พิมพ์คำถามหรือคำสั่งด้านล่าง — Agent จะใช้ tools และ prompts ตามที่ตั้งค่าไว้"
+    />
 {/if}

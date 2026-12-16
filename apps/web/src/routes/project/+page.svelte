@@ -5,8 +5,8 @@
     import Dialog from '#lib/components/ui/Dialog.svelte';
     import Input from '#lib/components/ui/Input.svelte';
     import Textarea from '#lib/components/ui/Textarea.svelte';
-    import { deleteProject, getProjects, saveProject } from '#lib/remote/projects.remote';
-    import { toast } from '#lib/stores/toast.svelte';
+    import { deleteProject, getProjects, saveProject } from '#lib/remote/projects.remote.ts';
+    import { toast } from '#lib/stores/toast.svelte.ts';
 
     const projects = $derived(await getProjects());
 

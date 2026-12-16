@@ -3,25 +3,54 @@
     import { Bot, Plus, Trash } from '@lucide/svelte';
     import Badge from '#lib/components/ui/Badge.svelte';
     import Button from '#lib/components/ui/Button.svelte';
+    import Combobox from '#lib/components/ui/Combobox.svelte';
     import Dialog from '#lib/components/ui/Dialog.svelte';
     import Input from '#lib/components/ui/Input.svelte';
     import Textarea from '#lib/components/ui/Textarea.svelte';
-    import { deleteAgent, getAgents, saveAgent } from '#lib/remote/agents.remote';
-    import { getSettings } from '#lib/remote/settings.remote';
-    import { toast } from '#lib/stores/toast.svelte';
+    import { deleteAgent, getAgents, saveAgent } from '#lib/remote/agents.remote.ts';
+    import { getProviderModels, getProviders } from '#lib/remote/providers.remote.ts';
+    import { getSettings } from '#lib/remote/settings.remote.ts';
+    import { toast } from '#lib/stores/toast.svelte.ts';
 
     const agents = $derived(await getAgents());
     const settings = $derived(await getSettings());
+    const providers = $derived(await getProviders());
 
     let openCreate = $state(false);
     let name = $state('');
     let description = $state('');
     let instructions = $state('You are a helpful AI assistant.');
+    let providerId = $state('');
     let model = $state('');
     let saving = $state(false);
 
     $effect(() => {
-        if (!model) model = settings.defaultModel;
+        if (!providerId) {
+            providerId = settings.defaultProviderId || providers[0]?.id || '';
+            if (!model) model = settings.defaultModel;
+        }
+    });
+
+    const providerModels = $derived(await getProviderModels(providerId || ''));
+    const providerItems = $derived(
+        providers.map((provider) => ({ value: provider.id, label: provider.name }))
+    );
+    const modelItems = $derived(
+        [...new Set([...(model ? [model] : []), ...providerModels.models.map((m) => m.id)])].map((item) => ({
+            value: item,
+            label: item
+        }))
+    );
+
+    $effect(() => {
+        if (
+            !model &&
+            providerModels.connected &&
+            providerModels.providerId === providerId &&
+            providerModels.models.length > 0
+        ) {
+            model = providerModels.models[0].id;
+        }
     });
 
     async function handleCreate(e: SubmitEvent) {
@@ -32,6 +61,7 @@
                 name,
                 description,
                 instructions,
+                providerId,
                 model: model || settings.defaultModel,
                 temperature: 0.7,
                 max_steps: 10,
@@ -100,7 +130,25 @@
     <form id="create-agent-form" onsubmit={handleCreate} class="flex flex-col gap-4">
         <Input label="ชื่อ Agent" bind:value={name} placeholder="เช่น Senior Reviewer" required />
         <Input label="คำอธิบายสั้นๆ" bind:value={description} placeholder="หน้าที่หลักของ Agent นี้" />
-        <Input label="Model" bind:value={model} placeholder="qwen2.5" required />
+        <div class="grid gap-4 sm:grid-cols-2">
+            <div class="flex flex-col gap-1.5">
+                <span class="text-xs font-medium text-fg">Provider</span>
+                <Combobox
+                    items={providerItems}
+                    bind:value={providerId}
+                    onchange={() => (model = '')}
+                    placeholder="เลือก Provider"
+                />
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <span class="text-xs font-medium text-fg">Model</span>
+                {#if modelItems.length > 0}
+                    <Combobox items={modelItems} bind:value={model} placeholder="เลือกโมเดล" />
+                {:else}
+                    <Input bind:value={model} placeholder="เช่น gpt-4o-mini, qwen2.5" required />
+                {/if}
+            </div>
+        </div>
         <Textarea label="System Instructions" bind:value={instructions} rows={4} required />
     </form>
 

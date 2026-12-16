@@ -1,6 +1,6 @@
 import { query, command } from '$app/server';
 import { z } from 'zod';
-import { db, type SkillRecord } from '#lib/server/database';
+import { db, type SkillRecord } from '#lib/server/database.ts';
 
 export const getSkills = query(async () => {
     return db.query('SELECT * FROM skills ORDER BY created_at DESC').all() as SkillRecord[];

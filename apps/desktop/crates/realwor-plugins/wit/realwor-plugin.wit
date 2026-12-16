@@ -1,0 +1,53 @@
+// WIT world for Realwor component-model plugins.
+//
+// A component plugin is a WebAssembly component that targets `world plugin`
+// below. It is loaded from the same manifest (`plugin.json`, same `entry`
+// field, same signature policy) as a core-Wasm plugin; the host detects the
+// binary format (component header vs. core module header) and routes it to the
+// component host path.
+//
+// The world intentionally exposes only the same two capability-gated host
+// functions as the core Wasm ABI:
+//
+// * `host.log`        requires the `log` capability;
+// * `host.read-file`  requires the `workspace.read` capability and reads a
+//                     file confined to the host's configured workspace root.
+//
+// There is no WASI, networking, clock, or direct filesystem import. Any other
+// component import is rejected at load time with
+// `PluginError::UnsupportedImport`.
+//
+// `run` receives the JSON-serialized plugin input as a string and returns a
+// JSON-serialized output document. `err(message)` maps to
+// `PluginError::GuestError`; `ok(text)` is parsed as JSON exactly like the
+// core ABI's output (an empty string means JSON `null`).
+
+package realwor:plugin@0.1.0;
+
+/// Capability-gated host functions available to component plugins.
+interface host {
+    /// Emit a log message. `level` follows the core ABI: 0 = error, 1 = warn,
+    /// 2 = info, 3 = debug, 4 = trace; other values are recorded as info.
+    /// Messages are bounded by the host's log limits.
+    log: func(level: u8, message: string);
+
+    /// Read a UTF-8 text file relative to the host's configured workspace
+    /// root. The path must be relative, use `/` separators, contain no `.` or
+    /// `..` components, and must not escape the workspace root (symlink
+    /// escapes included). Returns an error string for invalid paths, missing
+    /// files, non-UTF-8 content, or files larger than the configured read
+    /// limit. Calling this without the `workspace.read` capability fails the
+    /// execution with `PluginError::CapabilityDenied` (not a catchable error
+    /// value).
+    read-file: func(path: string) -> result<string, string>;
+}
+
+/// The world implemented by a Realwor component plugin.
+world plugin {
+    /// Capability-gated host imports (`realwor:plugin/host@0.1.0`).
+    import host;
+
+    /// Entrypoint. `input` is the JSON-serialized plugin input; a successful
+    /// result must be a JSON-serialized output value.
+    export run: func(input: string) -> result<string, string>;
+}

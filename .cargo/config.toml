@@ -1,0 +1,5 @@
+[env]
+# Keep compiler scratch files inside the workspace so restrictively sandboxed
+# Windows builds can compile bundled SQLite (cl.exe needs a writable TEMP).
+TMP = { value = ".cargo/tmp", relative = true, force = true }
+TEMP = { value = ".cargo/tmp", relative = true, force = true }

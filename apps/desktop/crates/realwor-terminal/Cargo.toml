@@ -1,0 +1,14 @@
+[package]
+name = "realwor-terminal"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Interactive PTY session and VT terminal screen state for Realwor Desktop"
+
+[dependencies]
+# Cross-platform PTY backend: ConPTY on Windows, forkpty-style PTYs on Unix.
+portable-pty = "0.9"
+# VT parser state machine only; the screen model is owned by this crate.
+vte = "0.15"
+# Column width of printed characters (CJK wide cells, zero-width marks).
+unicode-width = "0.2"

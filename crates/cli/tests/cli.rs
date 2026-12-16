@@ -809,3 +809,41 @@ fn quick_report_errors_are_explained() {
     let err = failure(&["08/08/1992", "25.00", "Yala", "ชาย"]);
     assert!(err.contains("ชั่วโมง 25"), "{err}");
 }
+
+#[test]
+fn knowledge_command_searches_and_lists() {
+    let out = success(&["knowledge", "newton", "physics"]);
+    assert!(out.contains("empirical-science-research"), "{out}");
+
+    let out = success(&["knowledge", "--category", "computing", "transformer"]);
+    assert!(out.contains("computing-research"), "{out}");
+
+    let out = success(&["knowledge", "--id", "empirical-science-research"]);
+    assert!(
+        out.contains("Research Synthesis: Empirical Science"),
+        "{out}"
+    );
+    assert!(out.contains("Quantum Mechanics"), "{out}");
+
+    let out = success(&["knowledge", "--categories"]);
+    assert!(out.contains("empirical-science"), "{out}");
+    assert!(out.contains("computing"), "{out}");
+    assert!(out.contains("cognitive-learning"), "{out}");
+
+    let out = success(&["knowledge", "--list", "--category", "empirical-science"]);
+    assert!(
+        out.contains("Knowledge entries in category 'empirical-science'"),
+        "{out}"
+    );
+    assert!(out.contains("empirical-science-research"), "{out}");
+
+    let err = failure(&["knowledge", "--id", "not-a-real-entry"]);
+    assert!(err.contains("not found"), "{err}");
+    let err = failure(&["knowledge", "zzzznotarealtopic"]);
+    assert!(err.contains("no knowledge entries match"), "{err}");
+
+    let help = success(&["knowledge", "--help"]);
+    assert!(help.contains("knowledge base"), "{help}");
+    let help = success(&["help"]);
+    assert!(help.contains("knowledge"), "{help}");
+}

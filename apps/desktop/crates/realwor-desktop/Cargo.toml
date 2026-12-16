@@ -1,0 +1,18 @@
+[package]
+name = "realwor-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Realwor Desktop native binary (egui/eframe over wgpu)"
+
+[dependencies]
+egui = "0.38"
+eframe = { version = "0.38", default-features = false, features = [
+    "wgpu",
+    "default_fonts",
+    "accesskit",
+    "clipboard",
+    "links",
+    "system_fonts",
+] }
+realwor-ui = { path = "../realwor-ui" }

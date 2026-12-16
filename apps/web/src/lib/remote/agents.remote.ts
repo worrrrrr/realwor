@@ -1,7 +1,8 @@
 import { query, command } from '$app/server';
 import { z } from 'zod';
-import { db } from '#lib/server/database';
-import type { AgentRecord, AgentWithSkills } from '#lib/types';
+import { db } from '#lib/server/database.ts';
+import { getDefaultProviderRecord, getProviderRecord } from '#lib/server/providers.ts';
+import type { AgentRecord, AgentWithSkills } from '#lib/types.ts';
 
 export type { AgentWithSkills };
 
@@ -37,6 +38,7 @@ const SaveAgentSchema = z.object({
     name: z.string().min(1, 'กรุณาระบุชื่อ Agent'),
     description: z.string().default(''),
     instructions: z.string().min(1, 'กรุณาระบุ System Instructions'),
+    providerId: z.string().nullable().optional(),
     model: z.string().min(1, 'กรุณาเลือกโมเดล'),
     temperature: z.number().min(0).max(2).default(0.7),
     max_steps: z.number().int().min(1).max(30).default(10),
@@ -46,17 +48,26 @@ const SaveAgentSchema = z.object({
 export const saveAgent = command(SaveAgentSchema, async (input) => {
     const id = input.id?.trim() || crypto.randomUUID();
     const now = new Date().toISOString();
-    const exists = db.query('SELECT id FROM agents WHERE id = ?').get(id);
+    const existing = db.query('SELECT * FROM agents WHERE id = ?').get(id) as AgentRecord | null;
+    const providerId =
+        input.providerId !== undefined
+            ? input.providerId?.trim() || null
+            : existing?.provider_id?.trim() || null;
+    const resolvedProviderId = providerId ?? getDefaultProviderRecord()?.id ?? null;
+    if (resolvedProviderId && !getProviderRecord(resolvedProviderId)) {
+        throw new Error('ไม่พบ Provider ที่เลือก');
+    }
 
-    if (exists) {
+    if (existing) {
         db.prepare(
             `UPDATE agents
-             SET name = ?, description = ?, instructions = ?, model = ?, temperature = ?, max_steps = ?, updated_at = ?
+             SET name = ?, description = ?, instructions = ?, provider_id = ?, model = ?, temperature = ?, max_steps = ?, updated_at = ?
              WHERE id = ?`
         ).run(
             input.name,
             input.description,
             input.instructions,
+            resolvedProviderId,
             input.model,
             input.temperature,
             input.max_steps,
@@ -65,13 +76,14 @@ export const saveAgent = command(SaveAgentSchema, async (input) => {
         );
     } else {
         db.prepare(
-            `INSERT INTO agents (id, name, description, instructions, model, temperature, max_steps, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            `INSERT INTO agents (id, name, description, instructions, provider_id, model, temperature, max_steps, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         ).run(
             id,
             input.name,
             input.description,
             input.instructions,
+            resolvedProviderId,
             input.model,
             input.temperature,
             input.max_steps,

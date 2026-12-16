@@ -5,8 +5,8 @@
     import Input from '#lib/components/ui/Input.svelte';
     import Switch from '#lib/components/ui/Switch.svelte';
     import Textarea from '#lib/components/ui/Textarea.svelte';
-    import { getSkill, saveSkill } from '#lib/remote/skills.remote';
-    import { toast } from '#lib/stores/toast.svelte';
+    import { getSkill, saveSkill } from '#lib/remote/skills.remote.ts';
+    import { toast } from '#lib/stores/toast.svelte.ts';
 
     const skillId = $derived(page.params.id ?? '');
     const skill = $derived(await getSkill(skillId));
@@ -48,19 +48,19 @@
 </script>
 
 <div class="mx-auto flex max-w-2xl flex-col gap-6 p-6 md:p-8">
-    <a href="/skill" class="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-100">
+    <a href="/skill" class="inline-flex items-center gap-1.5 text-xs text-muted hover:text-fg">
         <ArrowLeft class="size-3.5" />
         <span>กลับไปหน้า Skills</span>
     </a>
 
     {#if !skill}
-        <div class="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-8 text-center text-sm text-zinc-400">
+        <div class="rounded-2xl border border-border bg-surface p-8 text-center text-sm text-muted">
             ไม่พบ Skill นี้
         </div>
     {:else}
-        <form onsubmit={handleSave} class="flex flex-col gap-5 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
+        <form onsubmit={handleSave} class="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-5">
             <div class="flex items-center justify-between">
-                <h1 class="text-lg font-bold text-zinc-100">แก้ไข Skill</h1>
+                <h1 class="text-lg font-bold text-fg">แก้ไข Skill</h1>
                 <Switch bind:checked={enabled} label={enabled ? 'เปิดใช้งาน' : 'ปิด'} />
             </div>
 

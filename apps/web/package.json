@@ -18,6 +18,10 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.121",
+    "@ai-sdk/google": "^4.0.141",
+    "@ai-sdk/openai": "^4.0.136",
+    "@ai-sdk/openai-compatible": "^3.0.106",
     "@ai-sdk/svelte": "^5.0.195",
     "@lucide/svelte": "^1.92.0",
     "ai": "^7.1.5",

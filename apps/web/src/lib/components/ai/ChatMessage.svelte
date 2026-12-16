@@ -1,7 +1,9 @@
 <script lang="ts">
     import { Bot, Check, Copy, Sparkles } from '@lucide/svelte';
     import type { UIMessage } from 'ai';
+    import CodeBlock from './CodeBlock.svelte';
     import ToolCallCard from './ToolCallCard.svelte';
+    import { splitCodeFences } from './codeFence.ts';
 
     interface Props {
         message: UIMessage;
@@ -42,7 +44,16 @@
         >
             {#each message.parts as part, i (i)}
                 {#if part.type === 'text'}
-                    <div class="whitespace-pre-wrap break-words">{part.text}</div>
+                    {@const segments = splitCodeFences(part.text)}
+                    {#each segments as segment, index (index)}
+                        {#if segment.type === 'code'}
+                            <div class="my-2">
+                                <CodeBlock code={segment.text} language={segment.language} />
+                            </div>
+                        {:else}
+                            <div class="whitespace-pre-wrap break-words">{segment.text}</div>
+                        {/if}
+                    {/each}
                 {:else if part.type === 'reasoning'}
                     <details class="my-1.5 rounded-lg border border-border bg-bg/70 px-3 py-2 text-xs text-muted">
                         <summary class="flex items-center gap-1.5 cursor-pointer font-medium text-fg">

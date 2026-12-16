@@ -1,0 +1,17 @@
+[package]
+name = "realwor-installer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "realwor-installer"
+path = "src/main.rs"
+
+[[bin]]
+name = "realwor-update-apply"
+path = "src/bin/update_apply.rs"
+
+[dependencies]
+realwor-updater = { path = "../realwor-updater" }
+serde_json = "1.0"

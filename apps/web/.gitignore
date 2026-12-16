@@ -1,5 +1,8 @@
 node_modules
 
+# Local runtime database (created and seeded by src/lib/server/database.ts)
+/data/
+
 # Output
 .output
 .vercel

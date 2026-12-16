@@ -1,0 +1,44 @@
+[package]
+name = "realwor-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+font8x8 = "0.3.1"
+png = "0.18.1"
+# Pure-Rust text shaping + vector glyph rasterization. `cosmic-text` uses
+# rustybuzz (HarfBuzz port) for shaping, fontdb for font discovery and swash
+# for glyph rasterization; all of them are pure Rust with no C/system
+# libraries. `swash` is the rasterizer feature (alpha coverage bitmaps).
+cosmic-text = { version = "0.14.2", default-features = false, features = [
+    "std",
+    "swash",
+] }
+# Font database used directly for deterministic, isolated font sets (bundled
+# OFL font in tests) and for system font discovery. The `fontconfig` feature
+# only parses fontconfig XML on Linux; it does not link a native library.
+fontdb = { version = "0.16", default-features = false, features = [
+    "std",
+    "fs",
+    "memmap",
+    "fontconfig",
+] }
+# Pure-Rust gzip/deflate decoding for Content-Encoding (default/miniz_oxide
+# backend; no zlib, C toolchain or OpenSSL involved).
+flate2 = "1.1"
+# Pure-Rust TLS for HTTPS. We install the `ring` crypto provider explicitly,
+# so no aws-lc-rs (C/CMake), OpenSSL or native-tls is involved.
+rustls = { version = "0.23", default-features = false, features = [
+    "ring",
+    "std",
+    "tls12",
+] }
+webpki-roots = "1.0"
+
+[dev-dependencies]
+# Test-only: self-contained local TLS servers with generated certificate chains.
+rcgen = { version = "0.14", default-features = false, features = [
+    "crypto",
+    "ring",
+] }

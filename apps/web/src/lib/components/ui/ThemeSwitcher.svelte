@@ -1,8 +1,8 @@
 <script lang="ts">
     import { Check, Palette, Shuffle, Sparkles } from '@lucide/svelte';
-    import { applyThemeToDom, generateRandomTheme, THEME_PRESETS, type ThemeTokens } from '#lib/theme';
-    import { getSettings, updateTheme } from '#lib/remote/settings.remote';
-    import { toast } from '#lib/stores/toast.svelte';
+    import { applyThemeToDom, generateRandomTheme, THEME_PRESETS, type ThemeTokens } from '#lib/theme.ts';
+    import { getSettings, updateTheme } from '#lib/remote/settings.remote.ts';
+    import { toast } from '#lib/stores/toast.svelte.ts';
     import Button from './Button.svelte';
 
     interface Props {

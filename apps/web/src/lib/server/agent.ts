@@ -1,16 +1,16 @@
 import { ToolLoopAgent, isStepCount } from 'ai';
-import { createOllama } from 'ai-sdk-ollama';
 import { db, getSetting, type AgentRecord, type ProjectRecord, type SkillRecord } from './database';
+import { createProviderModel, getDefaultProviderRecord, getProviderRecord } from './providers';
 import { buildAgentTools } from './tools';
 
 export interface CreateAgentOptions {
     agentId?: string | null;
     projectId?: string | null;
     modelOverride?: string | null;
+    providerId?: string | null;
 }
 
 export function createWorkspaceAgent(options: CreateAgentOptions = {}) {
-    const baseURL = getSetting('ollama_base_url', 'http://127.0.0.1:11434');
     const defaultModel = getSetting('default_model', 'qwen2.5');
 
     let agentRecord = options.agentId
@@ -28,7 +28,17 @@ export function createWorkspaceAgent(options: CreateAgentOptions = {}) {
     }
 
     const modelName = options.modelOverride?.trim() || agentRecord.model || defaultModel;
-    const ollama = createOllama({ baseURL });
+    const providerRecord =
+        (options.providerId ? getProviderRecord(options.providerId) : null) ??
+        (agentRecord.provider_id ? getProviderRecord(agentRecord.provider_id) : null) ??
+        getDefaultProviderRecord();
+
+    if (!providerRecord) {
+        throw new Error('ไม่พบ Provider ที่ตั้งค่าไว้ กรุณาเพิ่ม Provider ใน Settings');
+    }
+    if (providerRecord.enabled !== 1) {
+        throw new Error(`Provider "${providerRecord.name}" ถูกปิดใช้งาน`);
+    }
 
     let instructions = agentRecord.instructions;
 
@@ -67,7 +77,7 @@ export function createWorkspaceAgent(options: CreateAgentOptions = {}) {
     const tools = buildAgentTools(agentRecord.id, options.projectId);
 
     const agent = new ToolLoopAgent({
-        model: ollama(modelName),
+        model: createProviderModel(providerRecord, modelName),
         instructions,
         tools,
         temperature: agentRecord.temperature,
@@ -77,6 +87,7 @@ export function createWorkspaceAgent(options: CreateAgentOptions = {}) {
     return {
         agent,
         agentRecord,
-        modelName
+        modelName,
+        providerRecord
     };
 }

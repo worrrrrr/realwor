@@ -8,9 +8,10 @@
         description?: string;
         children?: Snippet;
         footer?: Snippet;
+        size?: 'md' | 'lg';
     }
 
-    let { open = $bindable(false), title, description, children, footer }: Props = $props();
+    let { open = $bindable(false), title, description, children, footer, size = 'md' }: Props = $props();
     let dialogEl: HTMLDialogElement | undefined = $state();
 
     $effect(() => {
@@ -27,13 +28,18 @@
             open = false;
         }
     }
+
+    const sizeClasses: Record<'md' | 'lg', string> = {
+        md: 'max-w-md',
+        lg: 'max-w-2xl'
+    };
 </script>
 
 <dialog
     bind:this={dialogEl}
     onclose={() => (open = false)}
     onclick={handleBackdropClick}
-    class="m-auto w-full max-w-md rounded-2xl border border-border bg-surface p-0 text-fg shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-xs"
+    class="m-auto max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-border bg-surface p-0 text-fg shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-xs {sizeClasses[size]}"
 >
     <div class="flex flex-col gap-4 p-5">
         <div class="flex items-start justify-between gap-3">

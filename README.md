@@ -1,15 +1,17 @@
 # Realwor
 
-ระบบโหราศาสตร์และเครื่องคิดเลขคณิตศาสตร์ขั้นสูงที่เขียนด้วย **Rust** โดยไม่ใช้ dependency ภายนอก
+ระบบโหราศาสตร์และเครื่องคิดเลขคณิตศาสตร์ขั้นสูงที่เขียนด้วย **Rust** โดย core astro/calc ไม่ใช้ dependency ภายนอก
+(knowledge ใช้ `rusqlite` + bundled SQLite สำหรับ FTS5)
 ออกแบบเป็น workspace แยก library ออกเป็นสองแกนหลัก คือ `crates/astro` (โหราศาสตร์ 4 แขนง) และ
-`crates/calc` (เครื่องคิดเลขแบบ WolframAlpha) พร้อม CLI ชื่อ `realwor` สำหรับใช้งานจริง
+`crates/calc` (เครื่องคิดเลขแบบ WolframAlpha) พร้อม `crates/knowledge` ฐานความรู้และค้นหาแบบออฟไลน์
+(ฟิสิกส์ วิทยาศาสตร์ AI การเรียนรู้ ฯลฯ) และ CLI ชื่อ `realwor` สำหรับใช้งานจริง
 
 > สถานะ: **v0.4.0** — ใช้งานได้ครบทั้ง 4 แขนงและเครื่องคิดเลข พร้อมส่วนขยาย
 > (Shodashavarga, Antardasha, Graha Drishti, ayanamsa หลายระบบ, Porphyry, Essential Dignity,
 > Transits, Synastry, BaZi annual/monthly/interactions, HD composite/transit)
 > และ **rule-based interpretation engine** ที่ตีความได้ทั้งสี่ระบบ + synthesis
 > พร้อม **one-line quick report** ที่รวมผลคำนวณเต็มกับคำตีความไว้ในเอกสารเดียว
-> มีชุดทดสอบ 163 tests
+> มีชุดทดสอบ 248 tests
 
 ---
 
@@ -19,10 +21,30 @@
 | --- | --- | --- |
 | [`crates/astro`](crates/astro) | `realwor-astro` / `astro` | เวลาดาราศาสตร์ (JD), ephemeris, BaZi, Vedic, Western, Human Design |
 | [`crates/calc`](crates/calc) | `realwor-calc` / `calc` | parser, exact arithmetic, symbolic math, solver, units, number theory, natural language |
+| [`crates/knowledge`](crates/knowledge) | `realwor-knowledge` / `knowledge` | Markdown vault แบบวิจัยต่อ domain (9 เอกสาร) + SQLite FTS5 + epistemic/domain/entry_type + audit log + lint + JSON/TSV export |
 | [`crates/cli`](crates/cli) | `realwor` (binary) | คำสั่ง `calc`, `bazi`, `western`, `transits`, `synastry`, `vedic`, `humandesign`, `hdcomposite`, `hdtransit`, `reading`, `quick`, `places`, REPL และ help |
 
-ใช้ Rust edition 2021 ไม่มี dependency จาก crates.io ทั้งหมดเขียนเองเพื่อให้ build ได้แบบ offline
+ใช้ Rust edition 2021; astro/calc เขียนเองทั้งหมด ส่วน knowledge ใช้ `rusqlite` (bundled SQLite) เพื่อรองรับ FTS5 จริง
 และคุมความแม่นยำ/ขอบเขตของแต่ละเอนจินได้ชัดเจน
+
+### Desktop app — `apps/desktop`
+
+`apps/desktop` เป็น nested Cargo workspace แยกต่างหาก (ถูก exclude จาก root
+workspace จึงไม่กระทบ 248 tests เดิม) สำหรับ **Realwor Desktop** — native
+desktop AI coding agent ที่เขียนด้วย pure Rust ไม่ใช้ Electron/Tauri/Node/
+OpenCode หรือ browser engine ภายนอก (Servo/Blitz/WebKit/Chromium/Gecko) —
+รวมทั้ง web engine ของตัวเองตั้งแต่ HTML/DOM/CSS/layout/render/JS/HTTP+HTTPS
+และ native UI (egui 0.38 + eframe 0.38.1 over wgpu)
+
+```bash
+cargo test --manifest-path apps/desktop/Cargo.toml
+cargo run --manifest-path apps/desktop/Cargo.toml -p realwor-desktop -- --workspace <dir>
+```
+
+สถานะ feature-by-feature อยู่ใน [`apps/desktop/FEATURES.md`](apps/desktop/FEATURES.md)
+และ [`apps/desktop/README.md`](apps/desktop/README.md) (sessions, tools,
+providers, runtime, redb store, diff, worker, updater, plugins, terminal,
+editor core, git, native UI, headless tests)
 
 ---
 
@@ -85,6 +107,11 @@ realwor reading --at "1992-08-08 16:49" --tz +07:00 --lat 6.5411N --lon 101.2804
 realwor 08/08/1992 16.49 Yala ชาย
 realwor 08/08/1992 16:49 "Chiang Mai" หญิง
 realwor places    # list built-in places
+
+# ฐานความรู้
+realwor knowledge physics
+realwor knowledge "day master"
+realwor knowledge --category ai transformer
 
 # ดูตัวเลือกทั้งหมด
 realwor --help
@@ -333,7 +360,55 @@ Cross      : Left Angle Cross (gates 23/43 | 30/29)
 - natural language เป็น pattern-based ตามตัวอย่าง ไม่ใช่ LLM
 - หน่วยเป็น US customary สำหรับ gallon/quart/pint/cup/fl oz; ไม่มี currency (ต้องใช้ rate ภายนอก)
 
----
+### 3.7 `knowledge` — งานวิจัยต่อ domain + FTS5
+
+- `crates/knowledge/vault/<domain>/<domain>-research.md` เป็น **source of truth**:
+  **1 เอกสารวิจัยต่อ 1 domain, 9 เอกสาร** — vault เดิมที่แยกเป็น 142 entries ย่อย
+  ถูก **ลบและทำใหม่** โดยรวมเนื้อหาแต่ละหัวข้อไว้ในส่วน `####` ของเอกสารวิจัย
+- แต่ละเอกสารมี frontmatter (`id`, `category` = `domain` = ชื่อโฟลเดอร์,
+  `entry_type: domain-overview`, `epistemic`, `confidence`, `source`,
+  `last_reviewed`, `related_ids`, `version`) และโครงสร้างวิจัย:
+  บทคัดย่อ → คำถามวิจัย/ขอบเขต → ระเบียบวิธีและสถานะทางญาณวิทยา →
+  ผลการสังเคราะห์ตามหัวข้อ → การอภิปราย → การนำไปใช้ → ข้อจำกัด/คำถามเปิด →
+  สรุป → แหล่งอ้างอิง (ทั้งภาษาไทยและอังกฤษ)
+- Domains (9): `empirical-science`, `formal-science`, `computing`,
+  `symbolic-systems`, `cognitive-learning`, `meta-epistemology`,
+  `humanities-history`, `applied-tools`, `ai-operations`
+- Epistemic: empirical 7, formal 1 (`formal-science`), symbolic 1
+  (`symbolic-systems`); symbolic research มีข้อความ
+  **not an empirical causation claim** และ lint ตรวจให้
+- `data/index.sqlite` = SQLite **FTS5** index (สร้างใหม่ด้วย `realwor knowledge build`;
+  search/lint/history auto-rebuild เมื่อ index หายหรือ stale);
+  `data/entries.tsv` = generated export เท่านั้น (9 entries, 19 คอลัมน์;
+  newline/tab/backslash ถูก escape ให้หนึ่ง entry = หนึ่งบรรทัด);
+  `data/events.jsonl` = audit log เท่านั้น
+- Provenance: เอกสารวิจัยใช้ `source: curated:realwor-session`, confidence
+  `medium`; แหล่งที่มาของแต่ละหัวข้ออยู่ใน References ท้ายเอกสาร;
+  10 หัวข้อย่อยที่ยังต้องตรวจแหล่งปฐมภูมิอยู่ใน
+  [`crates/knowledge/TODO_PROVENANCE.md`](crates/knowledge/TODO_PROVENANCE.md)
+- Search: FTS5 candidates + BM25F (`k1=1.2`, `b=0.75`, title ×3, aliases ×2,
+  tags ×2, summary ×1, body ×0.5); ไทยใช้ character bigram + coverage 80% +
+  substring fallback; เนื่องจากคลังเป็นเอกสารยาวต่อ domain คำว่า `physics`
+  จึงจัด `empirical-science-research` เป็น #1 และ `quantum` จัด
+  `meta-epistemology-research` เป็น #1
+- `ai-operations-research` รวม 13 หัวข้อปฏิบัติการ AI (prompting, verification,
+  bounded authority, evaluation, settings, few-shot/XML, conflict, reproducibility,
+  sandbagging/reward hacking, neuralese, Thai search/BM25) ไว้ในเอกสารเดียว
+  พร้อม 4 labs (แก้บั๊ก, เพิ่มงานวิจัย, วัดผลค้นหาไทย, ลบ/แทนไฟล์อย่างมีขอบเขต),
+  ตาราง weak vs strong prompt, แม่แบบคัดลอกใช้ และแบบฝึกหัดพร้อมเกณฑ์ผ่าน
+- Duplicate/lint: duplicate title/alias (Thai bigram Jaccard ≥ 0.85, EN edit
+  distance ≤ 2), contradiction symmetry, stale >180 วัน, primary-source heuristic,
+  invalid domain/entry_type และ symbolic note coverage
+- API/CLI เดิมยังใช้ได้ (legacy `entries.tsv` data-dir ยังรองรับ):
+  `realwor knowledge --category/--domain/--entry-type/--epistemic`,
+  `--limit`, `--min-score`, `--id`, `--semantic`, `build`, `open <id>`,
+  `history <id>`, `lint`, `reconcile`, `export`, `import`, `--data-dir <dir>`
+- เอกสารเต็ม: [`crates/knowledge/README.md`](crates/knowledge/README.md),
+  [`crates/knowledge/PROMPTING_GUIDE.md`](crates/knowledge/PROMPTING_GUIDE.md),
+  [`crates/knowledge/DECISIONS.md`](crates/knowledge/DECISIONS.md)
+- Dependency: `rusqlite` + bundled SQLite (เพื่อ FTS5 จริง; ไม่มี dependency อื่นเพิ่ม)
+- Test suite: 248 passed, 0 failed, 0 ignored (knowledge tests ถูกปรับให้ตรวจ
+  โครงสร้างเอกสารวิจัยต่อ domain แทน id รายหัวข้อเดิม)
 
 ## 4. Library API
 
@@ -385,8 +460,31 @@ println!("{}", result.render());
 // ...
 ```
 
+### Knowledge
+
+```rust
+use knowledge::{load_vault, search, search_in_category, Epistemic, KnowledgeBase};
+use std::path::Path;
+
+let hits = search("ฟิสิกส์ควอนตัม");
+println!("{} — {}", hits[0].id, hits[0].summary_th);
+let ai = search_in_category("transformer", "computing");
+
+let vault = load_vault("crates/knowledge/vault")?;
+let kb = KnowledgeBase::from_entries(vault.entries.clone());
+let filtered = kb.search("quantum", Some(Epistemic::Empirical));
+let report = kb.lint();
+let indexed = knowledge::search_vault(
+    &vault,
+    Path::new("crates/knowledge/data/index.sqlite"),
+    "ฟิสิกส์ควอนตัม",
+    None, None, None, None, 0.0,
+)?;
+# Ok::<(), knowledge::KnowledgeError>(())
+```
+
 ทุก crate ใช้ `cargo test -p realwor-astro`, `cargo test -p realwor-calc`,
-`cargo test -p realwor` หรือ `cargo test --workspace` ได้
+`cargo test -p realwor-knowledge`, `cargo test -p realwor` หรือ `cargo test --workspace` ได้
 
 ---
 
@@ -470,6 +568,22 @@ crates/
     number_theory.rs # Miller–Rabin, Pollard's rho, next prime
     natural.rs       # lightweight natural-language normalization + spoken operators
     engine.rs        # intent dispatch + CalcResult
+  knowledge/src/
+    entry.rs         # Entry, Epistemic, Confidence, domain/entry_type taxonomy
+    base.rs          # TSV schema/validation, KnowledgeBase, categories, builtin
+    search.rs        # Thai bigram coverage + BM25F ranking
+    vault.rs         # Markdown frontmatter/sections, load/render/sync vault
+    index.rs         # SQLite FTS5 index build/auto-rebuild/candidates
+    events.rs        # Event + audit JSONL serialization
+    store.rs         # legacy file-backed mutations/reconcile/import
+    lint.rs          # duplicate/contradiction/staleness/taxonomy/note lint
+    codec.rs         # Entry <-> 19-column TSV / JSON
+    json.rs          # minimal dependency-free JSON parser/serializer
+    time.rs          # ISO date/time and monotonic timestamps
+    ../vault/<domain>/<domain>-research.md  # 9 source-of-truth research docs
+    ../data/index.sqlite         # generated FTS5 index (9 entries)
+    ../data/entries.tsv          # generated export (9 entries)
+    ../data/events.jsonl         # audit log
   cli/src/main.rs    # subcommands, flag parsing, formatting, REPL
 ```
 
@@ -490,6 +604,8 @@ crates/
 - **Calc**: ระบบสมการเชิงเส้น, symbolic integration เพิ่ม (by parts, partial fractions, substitution),
   numeric solving ของสมการ non-polynomial, complex evaluator, matrices/vectors, base conversion,
   plotting, JSON output, HTTP/WebAssembly API
+- **Knowledge**: semantic search/embeddings, citation ต่อข้อความ, ขยายโดเมนเพิ่ม
+  (economics, chemistry เชิงลึก ฯลฯ), ตรวจ provenance และรีวิว TODO เป็นระยะ
 - **CLI**: `--json` output, config file, DST-aware timezone conversion, expand the quick-report
   place database, and export the quick report as HTML/PDF
 

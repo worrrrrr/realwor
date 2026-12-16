@@ -24,9 +24,10 @@ use astro::vedic::{
 use astro::western::{
     compute_western, format_sign_degree, format_zodiac_longitude, HouseSystem, WesternChart,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as FmtWrite;
 use std::io::{self, BufRead, IsTerminal, Write as IoWrite};
+use std::path::{Path, PathBuf};
 
 fn main() {
     if let Err(error) = run() {
@@ -61,6 +62,7 @@ fn run() -> Result<(), String> {
         "reading" | "read" => command_reading(&args[1..]),
         "quick" | "report" | "doc" => command_quick(&args[1..]),
         "places" | "cities" => command_places(&args[1..]),
+        "knowledge" | "kb" => command_knowledge(&args[1..]),
         "transits" => command_transits(&args[1..]),
         "synastry" => command_synastry(&args[1..]),
         "hdcomposite" | "hd-composite" => command_hdcomposite(&args[1..]),
@@ -1593,6 +1595,920 @@ fn command_places(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+fn take_knowledge_data_dir(args: &[String]) -> Result<(Option<PathBuf>, Vec<String>), String> {
+    let mut data_dir = None;
+    let mut rest = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        if args[i] == "--data-dir" {
+            let value = args
+                .get(i + 1)
+                .ok_or_else(|| "--data-dir needs a directory".to_string())?;
+            data_dir = Some(PathBuf::from(value));
+            i += 2;
+        } else {
+            rest.push(args[i].clone());
+            i += 1;
+        }
+    }
+    Ok((data_dir, rest))
+}
+
+#[derive(Clone)]
+enum KnowledgeMode {
+    Legacy {
+        data_dir: PathBuf,
+    },
+    Vault {
+        root: PathBuf,
+        vault_dir: PathBuf,
+        data_dir: PathBuf,
+    },
+}
+
+fn knowledge_mode_for_root(path: &Path) -> KnowledgeMode {
+    let root = path.to_path_buf();
+    if root.join("vault").is_dir() {
+        KnowledgeMode::Vault {
+            vault_dir: root.join("vault"),
+            data_dir: root.join("data"),
+            root,
+        }
+    } else if root.join("entries.tsv").exists() || root.join("events.jsonl").exists() {
+        KnowledgeMode::Legacy { data_dir: root }
+    } else {
+        KnowledgeMode::Vault {
+            vault_dir: root.join("vault"),
+            data_dir: root.join("data"),
+            root,
+        }
+    }
+}
+
+fn knowledge_mode(data_dir: Option<&Path>) -> KnowledgeMode {
+    if let Some(path) = data_dir {
+        return knowledge_mode_for_root(path);
+    }
+    if let Ok(env_dir) = std::env::var("REALWOR_KNOWLEDGE_DIR") {
+        if !env_dir.trim().is_empty() {
+            return knowledge_mode_for_root(Path::new(&env_dir));
+        }
+    }
+    let data = knowledge::default_data_dir();
+    let root = data
+        .parent()
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| data.clone());
+    if root.join("vault").is_dir() {
+        KnowledgeMode::Vault {
+            root: root.clone(),
+            vault_dir: root.join("vault"),
+            data_dir: data,
+        }
+    } else {
+        KnowledgeMode::Legacy { data_dir: data }
+    }
+}
+
+fn print_kb_warnings(kb: &knowledge::KnowledgeBase) {
+    for warning in kb.warnings() {
+        eprintln!("warning: {warning}");
+    }
+}
+
+fn load_legacy_kb_for_cli(data_dir: &Path) -> Result<knowledge::KnowledgeBase, String> {
+    let mut kb = knowledge::KnowledgeBase::open_dir(data_dir).map_err(|error| error.to_string())?;
+    kb.set_actor("cli");
+    print_kb_warnings(&kb);
+    Ok(kb)
+}
+
+struct VaultContext {
+    _root: PathBuf,
+    vault_dir: PathBuf,
+    data_dir: PathBuf,
+    index_path: PathBuf,
+    vault: knowledge::Vault,
+    kb: knowledge::KnowledgeBase,
+}
+
+fn load_vault_context(
+    root: &Path,
+    vault_dir: &Path,
+    data_dir: &Path,
+) -> Result<VaultContext, String> {
+    let vault = knowledge::load_vault(vault_dir).map_err(|error| error.to_string())?;
+    for warning in &vault.warnings {
+        eprintln!("warning: {warning}");
+    }
+    let kb = knowledge::KnowledgeBase::from_entries(vault.entries.clone());
+    Ok(VaultContext {
+        _root: root.to_path_buf(),
+        vault_dir: vault_dir.to_path_buf(),
+        data_dir: data_dir.to_path_buf(),
+        index_path: data_dir.join("index.sqlite"),
+        vault,
+        kb,
+    })
+}
+
+fn write_generated_tsv(text: &str, data_dir: &Path) -> Result<bool, String> {
+    std::fs::create_dir_all(data_dir)
+        .map_err(|error| format!("could not create '{}': {error}", data_dir.display()))?;
+    let path = data_dir.join("entries.tsv");
+    let changed = std::fs::read_to_string(&path)
+        .map(|current| current != text)
+        .unwrap_or(true);
+    if changed {
+        std::fs::write(&path, text)
+            .map_err(|error| format!("could not write '{}': {error}", path.display()))?;
+    }
+    Ok(changed)
+}
+
+fn ensure_vault_artifacts(ctx: &VaultContext) -> Result<(), String> {
+    knowledge::ensure_index(&ctx.index_path, &ctx.vault.entries)
+        .map_err(|error| error.to_string())?;
+    write_generated_tsv(&ctx.kb.export_tsv(), &ctx.data_dir)?;
+    Ok(())
+}
+
+fn vault_event_kb(ctx: &VaultContext) -> Result<knowledge::KnowledgeBase, String> {
+    let mut kb =
+        knowledge::KnowledgeBase::open_dir(&ctx.data_dir).map_err(|error| error.to_string())?;
+    kb.set_actor("cli");
+    print_kb_warnings(&kb);
+    Ok(kb)
+}
+
+fn load_read_store(
+    mode: &KnowledgeMode,
+) -> Result<(knowledge::KnowledgeBase, Option<VaultContext>), String> {
+    match mode {
+        KnowledgeMode::Legacy { data_dir } => Ok((load_legacy_kb_for_cli(data_dir)?, None)),
+        KnowledgeMode::Vault {
+            root,
+            vault_dir,
+            data_dir,
+        } => {
+            let ctx = load_vault_context(root, vault_dir, data_dir)?;
+            ensure_vault_artifacts(&ctx)?;
+            let kb = ctx.kb.clone();
+            Ok((kb, Some(ctx)))
+        }
+    }
+}
+
+fn knowledge_epistemic(value: &str) -> Result<knowledge::Epistemic, String> {
+    knowledge::Epistemic::parse(value)
+        .ok_or_else(|| format!("invalid epistemic '{value}' (use empirical, formal or symbolic)"))
+}
+
+fn command_knowledge(args: &[String]) -> Result<(), String> {
+    if args.is_empty()
+        || args
+            .first()
+            .is_some_and(|argument| argument == "--help" || argument == "-h")
+    {
+        print!("{KNOWLEDGE_HELP}");
+        return Ok(());
+    }
+
+    let (data_dir, args) = take_knowledge_data_dir(args)?;
+    if args.is_empty() {
+        print!("{KNOWLEDGE_HELP}");
+        return Ok(());
+    }
+    let mode = knowledge_mode(data_dir.as_deref());
+
+    match args[0].as_str() {
+        "history" => return command_knowledge_history(&mode, &args[1..]),
+        "lint" => {
+            if args.len() > 1 && args[1].starts_with("--") {
+                return Err(format!(
+                    "unexpected argument '{}' for knowledge lint",
+                    args[1]
+                ));
+            }
+            return command_knowledge_lint(&mode);
+        }
+        "reconcile" => {
+            if args.len() > 1 && args[1].starts_with("--") {
+                return Err(format!(
+                    "unexpected argument '{}' for knowledge reconcile",
+                    args[1]
+                ));
+            }
+            return command_knowledge_reconcile(&mode);
+        }
+        "export" => return command_knowledge_export(&mode, &args[1..]),
+        "import" => return command_knowledge_import(&mode, &args[1..]),
+        "build" => return command_knowledge_build(&mode, &args[1..]),
+        "open" => return command_knowledge_open(&mode, &args[1..]),
+        "--help" | "-h" => {
+            print!("{KNOWLEDGE_HELP}");
+            return Ok(());
+        }
+        _ => {}
+    }
+
+    let (kb, vault_ctx) = load_read_store(&mode)?;
+
+    let mut list = false;
+    let mut show_categories = false;
+    let mut category: Option<String> = None;
+    let mut domain: Option<String> = None;
+    let mut entry_type: Option<String> = None;
+    let mut epistemic: Option<knowledge::Epistemic> = None;
+    let mut id: Option<String> = None;
+    let mut limit = 10usize;
+    let mut min_score = 0.0f64;
+    let mut semantic = false;
+    let mut query_parts: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--list" | "-l" => list = true,
+            "--categories" => show_categories = true,
+            "--semantic" => semantic = true,
+            "--id" => {
+                let value = args
+                    .get(i + 1)
+                    .ok_or_else(|| "--id needs a knowledge entry id".to_string())?;
+                id = Some(value.clone());
+                i += 1;
+            }
+            "--category" | "--domain" if args[i] == "--category" || args[i] == "--domain" => {
+                let value = args
+                    .get(i + 1)
+                    .ok_or_else(|| "--category/--domain needs a value".to_string())?;
+                if args[i] == "--category" {
+                    category = Some(value.trim().to_lowercase());
+                } else {
+                    domain = Some(value.trim().to_lowercase());
+                }
+                i += 1;
+            }
+            "--entry-type" | "--entry_type" => {
+                let value = args
+                    .get(i + 1)
+                    .ok_or_else(|| "--entry-type needs a value".to_string())?;
+                entry_type = Some(value.trim().to_lowercase());
+                i += 1;
+            }
+            "--epistemic" => {
+                let value = args
+                    .get(i + 1)
+                    .ok_or_else(|| "--epistemic needs empirical, formal or symbolic".to_string())?;
+                epistemic = Some(knowledge_epistemic(value)?);
+                i += 1;
+            }
+            "--limit" => {
+                let value = args
+                    .get(i + 1)
+                    .ok_or_else(|| "--limit needs a positive number".to_string())?;
+                limit = value
+                    .parse::<usize>()
+                    .map_err(|_| format!("invalid --limit value '{value}'"))?;
+                if limit == 0 {
+                    return Err("--limit must be at least 1".to_string());
+                }
+                i += 1;
+            }
+            "--min-score" => {
+                let value = args
+                    .get(i + 1)
+                    .ok_or_else(|| "--min-score needs a number".to_string())?;
+                min_score = value
+                    .parse::<f64>()
+                    .map_err(|_| format!("invalid --min-score value '{value}'"))?;
+                if !min_score.is_finite() {
+                    return Err("--min-score must be a finite number".to_string());
+                }
+                i += 1;
+            }
+            other if other.starts_with("--") => {
+                return Err(format!("unexpected argument '{other}'"));
+            }
+            other => query_parts.push(other.to_string()),
+        }
+        i += 1;
+    }
+
+    let query = query_parts.join(" ");
+
+    if semantic {
+        match kb.search_semantic(&query, limit) {
+            Ok(_) => {}
+            Err(knowledge::KnowledgeError::NotImplemented) => {
+                eprintln!("warning: semantic search is not implemented yet; falling back to BM25");
+            }
+            Err(error) => return Err(error.to_string()),
+        }
+    }
+
+    if show_categories {
+        let counts = kb.category_counts();
+        let mut out = String::new();
+        let _ = writeln!(out, "Knowledge categories ({}):", counts.len());
+        for (name, count) in counts {
+            let _ = writeln!(out, "  {name:<16} {count:>4} entries");
+        }
+        print!("{out}");
+        return Ok(());
+    }
+
+    if let Some(id) = id {
+        if !query.is_empty() {
+            return Err("--id cannot be combined with a search query".to_string());
+        }
+        let entry = kb.get(&id).ok_or_else(|| {
+            format!(
+                "knowledge entry '{id}' not found. Use 'realwor knowledge --categories' or --list to browse."
+            )
+        })?;
+        print!("{}", format_knowledge_entry(entry));
+        return Ok(());
+    }
+
+    let has_filters =
+        category.is_some() || domain.is_some() || entry_type.is_some() || epistemic.is_some();
+    if list || (query.is_empty() && has_filters) {
+        if !query.is_empty() {
+            return Err("--list cannot be combined with a search query".to_string());
+        }
+        let entries: Vec<&knowledge::Entry> = kb
+            .entries()
+            .iter()
+            .filter(|entry| {
+                category
+                    .as_deref()
+                    .is_none_or(|name| entry.in_category(name))
+                    && domain
+                        .as_deref()
+                        .is_none_or(|value| entry.domain.eq_ignore_ascii_case(value))
+                    && entry_type
+                        .as_deref()
+                        .is_none_or(|value| entry.entry_type.eq_ignore_ascii_case(value))
+                    && epistemic.is_none_or(|layer| entry.epistemic == layer)
+            })
+            .collect();
+        if entries.is_empty() {
+            return Err(match category.as_deref() {
+                Some(name) => format!(
+                    "no knowledge entries in category '{name}'. Use 'realwor knowledge --categories' to see available categories."
+                ),
+                None => "no knowledge entries match the filters".to_string(),
+            });
+        }
+        let mut out = String::new();
+        match (
+            category.as_deref(),
+            domain.as_deref(),
+            entry_type.as_deref(),
+            epistemic,
+        ) {
+            (Some(name), None, None, Some(layer)) => {
+                let _ = writeln!(
+                    out,
+                    "Knowledge entries in category '{name}' and epistemic '{layer}' ({}):",
+                    entries.len()
+                );
+            }
+            (Some(name), None, None, None) => {
+                let _ = writeln!(
+                    out,
+                    "Knowledge entries in category '{name}' ({}):",
+                    entries.len()
+                );
+            }
+            (None, None, None, Some(layer)) => {
+                let _ = writeln!(
+                    out,
+                    "Knowledge entries with epistemic '{layer}' ({}):",
+                    entries.len()
+                );
+            }
+            (None, None, None, None) => {
+                let _ = writeln!(out, "Knowledge entries ({}):", entries.len());
+            }
+            _ => {
+                let mut header = "Knowledge entries".to_string();
+                if let Some(name) = category.as_deref() {
+                    let _ = write!(header, " in category '{name}'");
+                }
+                if let Some(value) = domain.as_deref() {
+                    let _ = write!(header, " in domain '{value}'");
+                }
+                if let Some(value) = entry_type.as_deref() {
+                    let _ = write!(header, " of type '{value}'");
+                }
+                if let Some(layer) = epistemic {
+                    let _ = write!(header, " (epistemic: {layer})");
+                }
+                let _ = writeln!(out, "{header} ({}):", entries.len());
+            }
+        }
+        for entry in entries {
+            let _ = writeln!(
+                out,
+                "  {:<28} {:<18} {:<10} {} / {}",
+                entry.id,
+                entry.category,
+                entry.epistemic.as_str(),
+                entry.title_th,
+                entry.title_en
+            );
+        }
+        print!("{out}");
+        return Ok(());
+    }
+
+    if query.is_empty() {
+        print!("{KNOWLEDGE_HELP}");
+        return Ok(());
+    }
+
+    let allowed: Option<HashSet<String>> = match &vault_ctx {
+        Some(ctx) => {
+            let ids = knowledge::query_candidates(&ctx.index_path, &query)
+                .map_err(|error| error.to_string())?;
+            if ids.is_empty() {
+                None
+            } else {
+                Some(ids.into_iter().collect())
+            }
+        }
+        None => None,
+    };
+    let mut ranked = kb.search_ranked_full(
+        &query,
+        category.as_deref(),
+        domain.as_deref(),
+        entry_type.as_deref(),
+        epistemic,
+        allowed.as_ref(),
+    );
+    ranked.retain(|hit| hit.score >= min_score);
+    let total = ranked.len();
+    if total == 0 {
+        return Err(match category.as_deref() {
+            Some(name) => format!("no knowledge entries match '{query}' in category '{name}'"),
+            None => format!("no knowledge entries match '{query}'"),
+        });
+    }
+    let mut out = String::new();
+    let mut header = format!("Knowledge — {total} match(es) for '{query}'");
+    if let Some(name) = category.as_deref() {
+        let _ = write!(header, " in category '{name}'");
+    }
+    if let Some(value) = domain.as_deref() {
+        let _ = write!(header, " in domain '{value}'");
+    }
+    if let Some(value) = entry_type.as_deref() {
+        let _ = write!(header, " of type '{value}'");
+    }
+    if let Some(layer) = epistemic {
+        let _ = write!(header, " (epistemic: {layer})");
+    }
+    if min_score > 0.0 {
+        let _ = write!(header, " with score >= {min_score}");
+    }
+    let _ = writeln!(out, "{header}");
+    for (index, hit) in ranked.iter().take(limit).enumerate() {
+        let entry = hit.entry;
+        let _ = writeln!(
+            out,
+            "\n{}. {}  [{} · {}]  {} / {}",
+            index + 1,
+            entry.id,
+            entry.category,
+            entry.epistemic.as_str(),
+            entry.title_th,
+            entry.title_en
+        );
+        let _ = writeln!(out, "   {}", entry.summary_th);
+        let _ = writeln!(out, "   {}", entry.summary_en);
+    }
+    if total > limit {
+        let _ = writeln!(
+            out,
+            "\n(showing {limit} of {total}; use --limit N to see more, or --id <entry-id> for full details)"
+        );
+    } else {
+        let _ = writeln!(out, "\nUse --id <entry-id> for the full entry.");
+    }
+    print!("{out}");
+    Ok(())
+}
+
+fn command_knowledge_history(mode: &KnowledgeMode, args: &[String]) -> Result<(), String> {
+    let Some(id) = args.first() else {
+        return Err("usage: realwor knowledge history <entry-id>".to_string());
+    };
+    if id == "--help" || id == "-h" {
+        print!("{KNOWLEDGE_HELP}");
+        return Ok(());
+    }
+    let kb = match mode {
+        KnowledgeMode::Legacy { data_dir } => load_legacy_kb_for_cli(data_dir)?,
+        KnowledgeMode::Vault {
+            root,
+            vault_dir,
+            data_dir,
+        } => {
+            let ctx = load_vault_context(root, vault_dir, data_dir)?;
+            ensure_vault_artifacts(&ctx)?;
+            vault_event_kb(&ctx)?
+        }
+    };
+    let events = kb.history(id);
+    let has_specific_event = events.iter().any(|event| event.id == *id);
+    if kb.get(id).is_none() && !has_specific_event {
+        return Err(format!(
+            "knowledge entry '{id}' not found and has no history"
+        ));
+    }
+    if events.is_empty() {
+        println!("No events recorded for '{id}'.");
+        return Ok(());
+    }
+    println!("History for '{id}' ({} events):", events.len());
+    for event in events {
+        println!(
+            "  {}  {:<9} actor={} id={}",
+            event.ts, event.op, event.actor, event.id
+        );
+        println!("    reason: {}", event.reason);
+        println!(
+            "    before_hash: {}  after_hash: {}  source: {}",
+            event.before_hash, event.after_hash, event.source
+        );
+    }
+    Ok(())
+}
+
+fn print_knowledge_lint(report: &knowledge::LintReport, entry_count: usize) {
+    let asymmetric = report
+        .contradictions
+        .iter()
+        .filter(|pair| !pair.symmetric)
+        .count();
+    let mut out = String::new();
+    let _ = writeln!(out, "Knowledge lint — {entry_count} entries");
+    let _ = writeln!(out, "duplicate candidates: {}", report.duplicates.len());
+    for candidate in &report.duplicates {
+        let _ = writeln!(
+            out,
+            "  - {} ~ {} ({:.2}): {}",
+            candidate.first_id, candidate.second_id, candidate.similarity, candidate.reason
+        );
+    }
+    let _ = writeln!(
+        out,
+        "contradiction pairs: {} (asymmetric: {})",
+        report.contradictions.len(),
+        asymmetric
+    );
+    for pair in &report.contradictions {
+        let _ = writeln!(
+            out,
+            "  - {} <-> {} [{}]",
+            pair.first_id,
+            pair.second_id,
+            if pair.symmetric {
+                "symmetric"
+            } else {
+                "asymmetric"
+            }
+        );
+    }
+    let _ = writeln!(
+        out,
+        "stale entries (>180 days, empirical/formal): {}",
+        report.stale_entries.len()
+    );
+    for id in &report.stale_entries {
+        let _ = writeln!(out, "  - {id}");
+    }
+    let _ = writeln!(
+        out,
+        "symbolic high-confidence entries without a primary source: {}",
+        report.symbolic_high_confidence.len()
+    );
+    for id in &report.symbolic_high_confidence {
+        let _ = writeln!(out, "  - {id}");
+    }
+    let _ = writeln!(out, "invalid domains: {}", report.invalid_domains.len());
+    for id in &report.invalid_domains {
+        let _ = writeln!(out, "  - {id}");
+    }
+    let _ = writeln!(
+        out,
+        "invalid entry types: {}",
+        report.invalid_entry_types.len()
+    );
+    for id in &report.invalid_entry_types {
+        let _ = writeln!(out, "  - {id}");
+    }
+    let _ = writeln!(
+        out,
+        "symbolic entries lacking a not-empirical note: {}",
+        report.symbolic_missing_note.len()
+    );
+    for id in &report.symbolic_missing_note {
+        let _ = writeln!(out, "  - {id}");
+    }
+    let _ = writeln!(
+        out,
+        "status: {}",
+        if report.is_clean() { "clean" } else { "issues" }
+    );
+    print!("{out}");
+}
+
+fn command_knowledge_lint(mode: &KnowledgeMode) -> Result<(), String> {
+    match mode {
+        KnowledgeMode::Legacy { data_dir } => {
+            let kb = load_legacy_kb_for_cli(data_dir)?;
+            let report = kb.lint();
+            print_knowledge_lint(&report, kb.len());
+        }
+        KnowledgeMode::Vault {
+            root,
+            vault_dir,
+            data_dir,
+        } => {
+            let ctx = load_vault_context(root, vault_dir, data_dir)?;
+            ensure_vault_artifacts(&ctx)?;
+            let report = ctx.kb.lint();
+            print_knowledge_lint(&report, ctx.kb.len());
+        }
+    }
+    Ok(())
+}
+
+fn command_knowledge_reconcile(mode: &KnowledgeMode) -> Result<(), String> {
+    let mut kb = match mode {
+        KnowledgeMode::Legacy { data_dir } => load_legacy_kb_for_cli(data_dir)?,
+        KnowledgeMode::Vault {
+            root,
+            vault_dir,
+            data_dir,
+        } => {
+            let ctx = load_vault_context(root, vault_dir, data_dir)?;
+            ensure_vault_artifacts(&ctx)?;
+            vault_event_kb(&ctx)?
+        }
+    };
+    let event = kb.reconcile().map_err(|error| error.to_string())?;
+    println!(
+        "Reconciled events.jsonl from current entries.tsv ({} entries, 1 reconcile event)",
+        kb.len()
+    );
+    println!("  ts: {}", event.ts);
+    println!("  after_hash: {}", event.after_hash);
+    Ok(())
+}
+
+fn command_knowledge_export(mode: &KnowledgeMode, args: &[String]) -> Result<(), String> {
+    let mut format = "json".to_string();
+    let mut out_path: Option<String> = None;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--format" => {
+                let value = args
+                    .get(i + 1)
+                    .ok_or_else(|| "--format needs json or tsv".to_string())?;
+                if value != "json" && value != "tsv" {
+                    return Err(format!("unknown export format '{value}' (use json or tsv)"));
+                }
+                format = value.clone();
+                i += 1;
+            }
+            "--out" => {
+                let value = args
+                    .get(i + 1)
+                    .ok_or_else(|| "--out needs a file path".to_string())?;
+                out_path = Some(value.clone());
+                i += 1;
+            }
+            other => {
+                return Err(format!(
+                    "unexpected argument '{other}' for knowledge export"
+                ))
+            }
+        }
+        i += 1;
+    }
+    let out_path = out_path.ok_or_else(|| "--out is required for knowledge export".to_string())?;
+    let (kb, _) = load_read_store(mode)?;
+    let text = if format == "json" {
+        kb.export_json()
+    } else {
+        kb.export_tsv()
+    };
+    std::fs::write(&out_path, text)
+        .map_err(|error| format!("could not write '{out_path}': {error}"))?;
+    println!("Exported {} entries to '{}' ({format})", kb.len(), out_path);
+    Ok(())
+}
+
+fn command_knowledge_import(mode: &KnowledgeMode, args: &[String]) -> Result<(), String> {
+    let mut format = "json".to_string();
+    let mut input: Option<String> = None;
+    let mut import_mode = knowledge::ImportMode::Merge;
+    let mut force = false;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--format" => {
+                let value = args
+                    .get(i + 1)
+                    .ok_or_else(|| "--format needs json or tsv".to_string())?;
+                if value != "json" && value != "tsv" {
+                    return Err(format!("unknown import format '{value}' (use json or tsv)"));
+                }
+                format = value.clone();
+                i += 1;
+            }
+            "--in" | "-i" => {
+                let value = args
+                    .get(i + 1)
+                    .ok_or_else(|| "--in needs a file path".to_string())?;
+                input = Some(value.clone());
+                i += 1;
+            }
+            "--mode" => {
+                let value = args
+                    .get(i + 1)
+                    .ok_or_else(|| "--mode needs merge or replace".to_string())?;
+                import_mode = knowledge::ImportMode::parse(value).ok_or_else(|| {
+                    format!("unknown import mode '{value}' (use merge or replace)")
+                })?;
+                i += 1;
+            }
+            "--force" => force = true,
+            other => {
+                return Err(format!(
+                    "unexpected argument '{other}' for knowledge import"
+                ))
+            }
+        }
+        i += 1;
+    }
+    let input = input.ok_or_else(|| "--in is required for knowledge import".to_string())?;
+    let text = std::fs::read_to_string(&input)
+        .map_err(|error| format!("could not read '{input}': {error}"))?;
+    let entries = if format == "json" {
+        knowledge::parse_entries_json(&text).map_err(|error| error.to_string())?
+    } else {
+        let (entries, warnings) =
+            knowledge::parse_tsv_with_warnings(&text).map_err(|error| error.to_string())?;
+        for warning in warnings {
+            eprintln!("warning: {warning}");
+        }
+        entries
+    };
+    let summary = match mode {
+        KnowledgeMode::Legacy { data_dir } => {
+            let mut kb = load_legacy_kb_for_cli(data_dir)?;
+            kb.import_entries(entries, import_mode, force)
+                .map_err(|error| error.to_string())?
+        }
+        KnowledgeMode::Vault {
+            root,
+            vault_dir,
+            data_dir,
+        } => {
+            let ctx = load_vault_context(root, vault_dir, data_dir)?;
+            ensure_vault_artifacts(&ctx)?;
+            let mut kb = vault_event_kb(&ctx)?;
+            let summary = kb
+                .import_entries(entries, import_mode, force)
+                .map_err(|error| error.to_string())?;
+            knowledge::sync_vault(&ctx.vault_dir, kb.entries())
+                .map_err(|error| error.to_string())?;
+            std::fs::write(ctx.data_dir.join("entries.tsv"), kb.export_tsv())
+                .map_err(|error| format!("could not write generated entries.tsv: {error}"))?;
+            knowledge::build_index(&ctx.index_path, kb.entries())
+                .map_err(|error| error.to_string())?;
+            summary
+        }
+    };
+    println!(
+        "Imported {} entries (mode={}, added={}, updated={}, skipped={}, removed={})",
+        summary.added + summary.updated + summary.skipped,
+        if import_mode == knowledge::ImportMode::Replace {
+            "replace"
+        } else {
+            "merge"
+        },
+        summary.added,
+        summary.updated,
+        summary.skipped,
+        summary.removed
+    );
+    Ok(())
+}
+
+fn command_knowledge_build(mode: &KnowledgeMode, args: &[String]) -> Result<(), String> {
+    if args
+        .iter()
+        .any(|argument| argument == "--help" || argument == "-h")
+    {
+        print!("{KNOWLEDGE_HELP}");
+        return Ok(());
+    }
+    if !args.is_empty() {
+        return Err(format!(
+            "unexpected argument '{}' for knowledge build",
+            args[0]
+        ));
+    }
+    let KnowledgeMode::Vault {
+        vault_dir,
+        data_dir,
+        ..
+    } = mode
+    else {
+        return Err("knowledge build requires a vault-backed store".to_string());
+    };
+    let vault = knowledge::load_vault(vault_dir).map_err(|error| error.to_string())?;
+    for warning in &vault.warnings {
+        eprintln!("warning: {warning}");
+    }
+    let kb = knowledge::KnowledgeBase::from_entries(vault.entries.clone());
+    std::fs::create_dir_all(data_dir)
+        .map_err(|error| format!("could not create '{}': {error}", data_dir.display()))?;
+    let index_path = data_dir.join("index.sqlite");
+    knowledge::build_index(&index_path, &vault.entries).map_err(|error| error.to_string())?;
+    std::fs::write(data_dir.join("entries.tsv"), kb.export_tsv()).map_err(|error| {
+        format!(
+            "could not write '{}': {error}",
+            data_dir.join("entries.tsv").display()
+        )
+    })?;
+    println!(
+        "Built data/index.sqlite (FTS5) for {} entries",
+        vault.entries.len()
+    );
+    println!("Wrote data/entries.tsv (generated export)");
+    Ok(())
+}
+
+fn command_knowledge_open(mode: &KnowledgeMode, args: &[String]) -> Result<(), String> {
+    let Some(id) = args.first() else {
+        return Err("usage: realwor knowledge open <entry-id>".to_string());
+    };
+    if id == "--help" || id == "-h" {
+        print!("{KNOWLEDGE_HELP}");
+        return Ok(());
+    }
+    let KnowledgeMode::Vault { vault_dir, .. } = mode else {
+        return Err("knowledge open requires a vault-backed store".to_string());
+    };
+    let vault = knowledge::load_vault(vault_dir).map_err(|error| error.to_string())?;
+    let entry = vault
+        .get(id)
+        .ok_or_else(|| format!("knowledge entry '{id}' not found"))?;
+    let path = vault.entry_path(entry);
+    println!("{}", path.display().to_string().replace('\\', "/"));
+    Ok(())
+}
+
+fn format_knowledge_entry(entry: &knowledge::Entry) -> String {
+    let mut out = String::new();
+    let _ = writeln!(out, "{} / {}", entry.title_th, entry.title_en);
+    let _ = writeln!(out, "id         : {}", entry.id);
+    let _ = writeln!(out, "category   : {}", entry.category);
+    let _ = writeln!(out, "domain     : {}", entry.domain);
+    let _ = writeln!(out, "entry_type : {}", entry.entry_type);
+    let _ = writeln!(out, "epistemic  : {}", entry.epistemic);
+    let _ = writeln!(out, "confidence : {}", entry.confidence);
+    let _ = writeln!(out, "reviewed   : {}", entry.last_reviewed);
+    let _ = writeln!(out, "version    : {}", entry.version);
+    if !entry.aliases.is_empty() {
+        let _ = writeln!(out, "aliases    : {}", entry.aliases.join(", "));
+    }
+    if !entry.tags.is_empty() {
+        let _ = writeln!(out, "tags       : {}", entry.tags.join(", "));
+    }
+    if !entry.related_ids.is_empty() {
+        let _ = writeln!(out, "related    : {}", entry.related_ids.join(", "));
+    }
+    if !entry.contradicts.is_empty() {
+        let _ = writeln!(out, "contradicts: {}", entry.contradicts.join(", "));
+    }
+    let _ = writeln!(out, "summary    : {}", entry.summary_th);
+    let _ = writeln!(out, "             {}", entry.summary_en);
+    let _ = writeln!(out, "body       : {}", entry.body_th);
+    let _ = writeln!(out, "             {}", entry.body_en);
+    let _ = writeln!(out, "source     : {}", entry.source);
+    out
+}
+
 fn format_quick_report(
     input: &QuickInput,
     birth: Moment,
@@ -2319,6 +3235,7 @@ COMMANDS
   reading [options]      Rule-based interpretation across all four systems + synthesis
   quick                  One-line full report: date, time, place, gender (aliases: report, doc)
   places                 List built-in places for the quick report (alias: cities)
+  knowledge [options]    Search and manage the offline knowledge base (alias: kb)
   help                   Show this help
   version                Show the version
 
@@ -2621,6 +3538,63 @@ USAGE
 Shows the English name, Thai name, country, coordinates and fixed UTC offset for
 all entries. Use these names in the one-line quick syntax:
   realwor 08/08/1992 16.49 Yala ชาย
+"#;
+
+const KNOWLEDGE_HELP: &str = r#"realwor knowledge — offline knowledge base and glossary
+
+USAGE
+  realwor knowledge <query...>                     BM25/FTS5 search (Thai bigrams + English tokens)
+  realwor knowledge --list                         List every entry
+  realwor knowledge --category <name>              List entries in one category
+  realwor knowledge --domain <name>                Filter by second-brain domain
+  realwor knowledge --entry-type <type>            Filter by entry type
+  realwor knowledge --epistemic <layer>            List/filter empirical|formal|symbolic
+  realwor knowledge --category <name> <query...>
+  realwor knowledge --categories                   Show categories and entry counts
+  realwor knowledge --id <entry-id>                Show one entry in full
+  realwor knowledge build                          Build data/index.sqlite (FTS5) + generated entries.tsv
+  realwor knowledge open <entry-id>                Print the vault .md path
+  realwor knowledge history <entry-id>             Show the audit history of one entry
+  realwor knowledge lint                           Report duplicates/contradictions/staleness/taxonomy
+  realwor knowledge reconcile                      Rebuild events.jsonl from generated entries.tsv
+  realwor knowledge export --format json|tsv --out <file>
+  realwor knowledge import --format json --in <file> [--mode merge|replace] [--force]
+  realwor knowledge --semantic <query...>          Falls back to BM25 until embeddings exist
+
+OPTIONS
+  --category <name>    vault category / topic folder
+  --domain <name>      empirical-science, formal-science, computing, symbolic-systems,
+                       cognitive-learning, meta-epistemology, humanities-history,
+                       applied-tools, ai-operations
+  --entry-type <type>  concept, method, system, history, claim, glossary,
+                       reference, domain-overview
+  --epistemic <layer>  empirical | formal | symbolic
+  --limit <n>          Maximum search results to print (default: 10)
+  --min-score <f>      Minimum BM25 score to print (default: 0.0)
+  --data-dir <dir>     Vault root (with vault/ and data/) or legacy TSV data dir
+
+Search reads the Markdown vault and the SQLite FTS5 index, then ranks candidates
+with BM25F; Thai queries require bigram coverage. The index auto-rebuilds when
+missing or stale. vault/ is the source of truth; data/entries.tsv is a generated
+export and data/events.jsonl is an audit log only.
+
+EXAMPLES
+  realwor knowledge physics
+  realwor knowledge "day master"
+  realwor knowledge "ฟิสิกส์ควอนตัม"
+  realwor knowledge --category ai transformer
+  realwor knowledge --domain ai-operations
+  realwor knowledge --entry-type domain-overview
+  realwor knowledge --epistemic empirical energy
+  realwor knowledge --limit 5 --min-score 0.3 time
+  realwor knowledge --id physics-quantum-mechanics
+  realwor knowledge build
+  realwor knowledge open physics-quantum-mechanics
+  realwor knowledge history physics-quantum-mechanics
+  realwor knowledge lint
+  realwor knowledge reconcile
+  realwor knowledge export --format json --out kb.json
+  realwor knowledge import --format json --in kb.json
 "#;
 
 #[cfg(test)]

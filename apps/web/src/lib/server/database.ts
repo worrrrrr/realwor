@@ -1,6 +1,7 @@
 import { Database } from 'bun:sqlite';
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import type { ProviderKind } from '../providers.ts';
 
 const dataDir = resolve(process.cwd(), 'data');
 mkdirSync(dataDir, { recursive: true });
@@ -17,11 +18,24 @@ db.run(`
         updated_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS providers (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        base_url TEXT NOT NULL,
+        api_key TEXT NOT NULL DEFAULT '',
+        requires_api_key INTEGER NOT NULL DEFAULT 0,
+        enabled INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS agents (
         id TEXT PRIMARY KEY,
         name TEXT NOT NULL,
         description TEXT NOT NULL DEFAULT '',
         instructions TEXT NOT NULL,
+        provider_id TEXT REFERENCES providers(id) ON DELETE SET NULL,
         model TEXT NOT NULL,
         temperature REAL NOT NULL DEFAULT 0.7,
         max_steps INTEGER NOT NULL DEFAULT 10,
@@ -84,9 +98,22 @@ export interface AgentRecord {
     name: string;
     description: string;
     instructions: string;
+    provider_id: string | null;
     model: string;
     temperature: number;
     max_steps: number;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface ProviderRecord {
+    id: string;
+    name: string;
+    kind: ProviderKind;
+    base_url: string;
+    api_key: string;
+    requires_api_key: number;
+    enabled: number;
     created_at: string;
     updated_at: string;
 }
@@ -137,16 +164,74 @@ function seedDefaults() {
     insertSetting.run('ollama_base_url', 'http://127.0.0.1:11434', now);
     insertSetting.run('default_model', 'qwen2.5', now);
 
+    const providerColumns = db.query('PRAGMA table_info(providers)').all() as Array<{ name: string }>;
+    if (!providerColumns.some((column) => column.name === 'requires_api_key')) {
+        db.run('ALTER TABLE providers ADD COLUMN requires_api_key INTEGER NOT NULL DEFAULT 0');
+    }
+
+    const providerCount = db.query('SELECT COUNT(*) as count FROM providers').get() as { count: number };
+    if (providerCount.count === 0) {
+        const legacyBase =
+            (
+                db.query("SELECT value FROM settings WHERE key = 'ollama_base_url'").get() as
+                    | { value: string }
+                    | null
+            )?.value ?? 'http://127.0.0.1:11434';
+        db.prepare(
+            `INSERT INTO providers (id, name, kind, base_url, api_key, requires_api_key, enabled, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        ).run(
+            'provider-ollama',
+            'Ollama (local)',
+            'ollama',
+            legacyBase.replace(/\/+$/, ''),
+            '',
+            0,
+            1,
+            now,
+            now
+        );
+    }
+
+    const firstProvider = db.query('SELECT id FROM providers ORDER BY created_at ASC LIMIT 1').get() as
+        | { id: string }
+        | null;
+
+    if (firstProvider) {
+        const currentDefault = db
+            .query("SELECT value FROM settings WHERE key = 'default_provider_id'")
+            .get() as { value: string } | null;
+        const validDefault = currentDefault
+            ? db.query('SELECT id FROM providers WHERE id = ?').get(currentDefault.value)
+            : null;
+        if (!validDefault) {
+            db.prepare(
+                `INSERT INTO settings (key, value, updated_at) VALUES ('default_provider_id', ?, ?)
+                 ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
+            ).run(firstProvider.id, now);
+        }
+    }
+
+    // Migrate agents created before providers existed.
+    const agentColumns = db.query('PRAGMA table_info(agents)').all() as Array<{ name: string }>;
+    if (!agentColumns.some((column) => column.name === 'provider_id')) {
+        db.run('ALTER TABLE agents ADD COLUMN provider_id TEXT REFERENCES providers(id) ON DELETE SET NULL');
+    }
+    if (firstProvider) {
+        db.prepare('UPDATE agents SET provider_id = ? WHERE provider_id IS NULL').run(firstProvider.id);
+    }
+
     const agentCount = db.query('SELECT COUNT(*) as count FROM agents').get() as { count: number };
     if (agentCount.count === 0) {
         db.prepare(
-            `INSERT INTO agents (id, name, description, instructions, model, temperature, max_steps, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            `INSERT INTO agents (id, name, description, instructions, provider_id, model, temperature, max_steps, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
         ).run(
             'default-assistant',
             'Workspace Assistant',
             'ผู้ช่วยหลักที่ใช้งาน Tools และช่วยจัดการงานในโปรเจกต์ได้',
             'You are a concise, accurate AI assistant. Use available tools when needed to verify calculations, dates, or project context. Respond in the same language as the user.',
+            firstProvider?.id ?? null,
             'qwen2.5',
             0.7,
             10,

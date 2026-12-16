@@ -1,0 +1,13 @@
+[package]
+name = "realwor-knowledge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Offline, dependency-free knowledge base and search for Realwor"
+
+[lib]
+name = "knowledge"
+path = "src/lib.rs"
+
+[dependencies]
+rusqlite = { version = "0.44", features = ["bundled"] }

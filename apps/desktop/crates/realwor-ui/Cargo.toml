@@ -1,0 +1,46 @@
+[package]
+name = "realwor-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pure-Rust native UI shell (egui/eframe/wgpu), app state and integrations for the Realwor desktop agent"
+
+[dependencies]
+realwor-agent-core = { path = "../realwor-agent-core" }
+realwor-diff = { path = "../realwor-diff" }
+realwor-editor = { path = "../realwor-editor" }
+realwor-git = { path = "../realwor-git" }
+realwor-plugins = { path = "../realwor-plugins" }
+realwor-providers = { path = "../realwor-providers" }
+realwor-runtime = { path = "../realwor-runtime" }
+realwor-store = { path = "../realwor-store" }
+realwor-terminal = { path = "../realwor-terminal" }
+realwor-tools = { path = "../realwor-tools" }
+realwor-updater = { path = "../realwor-updater" }
+realwor-web = { path = "../realwor-web" }
+# eframe 0.38 renders through wgpu (pure-Rust wgpu + naga; DX12/Vulkan backends on
+# Windows). No webview, Node, Electron or Tauri is involved. glow is not enabled.
+eframe = { version = "0.38", default-features = false, features = [
+    "wgpu",
+    "default_fonts",
+    "accesskit",
+    "clipboard",
+    "links",
+    "system_fonts",
+] }
+egui = "0.38"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+# Headless AccessKit-driven UI tests; the `eframe` feature drives the real
+# `eframe::App` implementation without opening a window or initialising wgpu.
+# The `wgpu` feature additionally powers the optional `examples/screenshot.rs`
+# headless renderer (same wgpu backend as the real window).
+egui_kittest = { version = "0.38", features = ["eframe", "wgpu"] }
+egui_system_font_provider = "0.38"
+image = { version = "0.25", default-features = false, features = ["png"] }
+# Plugin tests assemble real core-wasm plugins from WAT and sign manifests with
+# deterministic Ed25519 test keys, then execute them through the real host.
+wat = "1"
+ed25519-dalek = "2"

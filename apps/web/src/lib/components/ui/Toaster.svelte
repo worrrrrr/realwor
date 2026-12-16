@@ -1,6 +1,6 @@
 <script lang="ts">
     import { CircleCheck, CircleX, Info, X } from '@lucide/svelte';
-    import { toast } from '#lib/stores/toast.svelte';
+    import { toast } from '#lib/stores/toast.svelte.ts';
 </script>
 
 {#if toast.items.length > 0}

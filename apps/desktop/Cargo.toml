@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/realwor-agent-core",
+    "crates/realwor-diff",
+    "crates/realwor-editor",
+    "crates/realwor-e2e",
+    "crates/realwor-git",
+    "crates/realwor-installer",
+    "crates/realwor-plugins",
+    "crates/realwor-providers",
+    "crates/realwor-runtime",
+    "crates/realwor-store",
+    "crates/realwor-terminal",
+    "crates/realwor-tools",
+    "crates/realwor-ui",
+    "crates/realwor-updater",
+    "crates/realwor-web",
+    "crates/realwor-desktop",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"

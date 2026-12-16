@@ -4,6 +4,29 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="text-scale" content="scale" />
+    <script>
+      // Apply the last saved theme before first paint to avoid a theme flash.
+      try {
+        const theme = JSON.parse(localStorage.getItem('app_theme') || 'null');
+        if (theme) {
+          const root = document.documentElement;
+          for (const [css, key] of [
+            ['--theme-bg', 'bg'],
+            ['--theme-surface', 'surface'],
+            ['--theme-surface-2', 'surface2'],
+            ['--theme-fg', 'fg'],
+            ['--theme-muted', 'muted'],
+            ['--theme-border', 'border'],
+            ['--theme-accent', 'accent'],
+            ['--theme-accent-hover', 'accentHover'],
+            ['--theme-accent-fg', 'accentFg']
+          ]) {
+            if (theme[key]) root.style.setProperty(css, theme[key]);
+          }
+          root.style.colorScheme = theme.mode === 'light' ? 'light' : 'dark';
+        }
+      } catch {}
+    </script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">

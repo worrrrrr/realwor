@@ -1,6 +1,6 @@
 import { query, command } from '$app/server';
 import { z } from 'zod';
-import { db, type ChatRecord, type MessageRecord } from '#lib/server/database';
+import { db, type ChatRecord, type MessageRecord } from '#lib/server/database.ts';
 
 export const getChats = query(async () => {
     return db.query('SELECT * FROM chats ORDER BY updated_at DESC').all() as ChatRecord[];

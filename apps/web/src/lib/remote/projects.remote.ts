@@ -1,7 +1,7 @@
 import { query, command } from '$app/server';
 import { z } from 'zod';
-import { db, type ProjectRecord } from '#lib/server/database';
-import { createWorkspaceAgent } from '#lib/server/agent';
+import { db, type ProjectRecord } from '#lib/server/database.ts';
+import { createWorkspaceAgent } from '#lib/server/agent.ts';
 
 export const getProjects = query(async () => {
     return db.query('SELECT * FROM projects ORDER BY updated_at DESC').all() as ProjectRecord[];

@@ -1,0 +1,13 @@
+[package]
+name = "realwor-store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+realwor-agent-core = { path = "../realwor-agent-core" }
+# Pure-Rust embedded ACID key-value database. Pinned to a stable release;
+# the dependency tree stays free of C/OpenSSL code.
+redb = "5.0.1"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

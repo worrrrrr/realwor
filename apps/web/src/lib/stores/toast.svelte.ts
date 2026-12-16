@@ -22,6 +22,10 @@ class ToastStore {
         return this.show(message, 'success');
     }
 
+    info(message: string) {
+        return this.show(message, 'info');
+    }
+
     error(message: string) {
         return this.show(message, 'error', 5000);
     }
