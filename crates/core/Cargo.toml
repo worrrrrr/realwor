@@ -1,0 +1,11 @@
+[package]
+name = "core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "agent_core"
+path = "src/lib.rs"
+
+[dependencies]

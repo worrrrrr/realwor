@@ -1,0 +1,12 @@
+[package]
+name = "tools"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+agent_core = { path = "../core", package = "core" }
+astro = { path = "../astro", package = "realwor-astro" }
+calc = { path = "../calc", package = "realwor-calc" }
+database = { path = "../database" }
+knowledge = { path = "../knowledge" }

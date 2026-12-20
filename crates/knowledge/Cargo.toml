@@ -1,0 +1,8 @@
+[package]
+name = "knowledge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Local-first Markdown Second Brain for high-detail prompts, agents, skills and tools"
+
+[dependencies]

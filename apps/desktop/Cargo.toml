@@ -1,0 +1,16 @@
+[package]
+name = "desktop"
+description = "Native desktop shell for the Personal Agent System"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+agent = { path = "../../crates/agent" }
+agent_core = { path = "../../crates/core", package = "core" }
+api = { path = "../../crates/api" }
+tools = { path = "../../crates/tools" }
+
+[[bin]]
+name = "personal-agent-desktop"
+path = "src/main.rs"

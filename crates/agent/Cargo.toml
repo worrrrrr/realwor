@@ -1,0 +1,15 @@
+[package]
+name = "agent"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+agent_core = { path = "../core", package = "core" }
+database = { path = "../database" }
+knowledge = { path = "../knowledge" }
+tools = { path = "../tools" }
+
+[[bin]]
+name = "personal-agent"
+path = "src/main.rs"

@@ -1,0 +1,20 @@
+[package]
+name = "api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+agent = { path = "../agent" }
+agent_core = { path = "../core", package = "core" }
+database = { path = "../database" }
+knowledge = { path = "../knowledge" }
+tools = { path = "../tools" }
+
+[lib]
+name = "api"
+path = "src/lib.rs"
+
+[[bin]]
+name = "agentd"
+path = "src/main.rs"

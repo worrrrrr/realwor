@@ -3,6 +3,52 @@
 version = 4
 
 [[package]]
+name = "agent"
+version = "0.4.0"
+dependencies = [
+ "core",
+ "database",
+ "knowledge",
+ "tools",
+]
+
+[[package]]
+name = "api"
+version = "0.4.0"
+dependencies = [
+ "agent",
+ "core",
+ "database",
+ "knowledge",
+ "tools",
+]
+
+[[package]]
+name = "core"
+version = "0.4.0"
+
+[[package]]
+name = "database"
+version = "0.4.0"
+dependencies = [
+ "core",
+]
+
+[[package]]
+name = "desktop"
+version = "0.4.0"
+dependencies = [
+ "agent",
+ "api",
+ "core",
+ "tools",
+]
+
+[[package]]
+name = "knowledge"
+version = "0.4.0"
+
+[[package]]
 name = "realwor"
 version = "0.4.0"
 dependencies = [
@@ -16,4 +62,19 @@ version = "0.4.0"
 
 [[package]]
 name = "realwor-calc"
+version = "0.4.0"
+
+[[package]]
+name = "tools"
+version = "0.4.0"
+dependencies = [
+ "core",
+ "database",
+ "knowledge",
+ "realwor-astro",
+ "realwor-calc",
+]
+
+[[package]]
+name = "web"
 version = "0.4.0"
